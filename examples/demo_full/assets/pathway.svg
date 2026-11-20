@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64pt" height="126pt" viewBox="0 0 64 126" version="1.1">
+  <metadata>drawn by hand as a stand-in for an svg exported from another tool</metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#4a4f55"/>
+    </marker>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f3e0c4"/>
+      <stop offset="1" stop-color="#e3a600"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#4a4f55" stroke-width="0.9" fill="none" marker-end="url(#arrow)">
+    <path d="M32 20 L14 46"/>
+    <path d="M32 20 L50 46"/>
+    <path d="M14 58 L14 82"/>
+    <path d="M50 58 L33 82"/>
+    <path d="M14 94 L28 108"/>
+  </g>
+  <circle cx="32" cy="12" r="7" fill="url(#glow)" stroke="#9a6f00" stroke-width="0.8"/>
+  <circle cx="14" cy="52" r="6" fill="#40ADA6"/>
+  <circle cx="50" cy="52" r="6" fill="#9C74B4"/>
+  <circle cx="14" cy="88" r="6" fill="#1C6F68"/>
+  <circle cx="33" cy="88" r="6" fill="#D6543A"/>
+  <rect x="26" y="108" width="12" height="11" rx="2.5" fill="#A39D92"/>
+</svg>

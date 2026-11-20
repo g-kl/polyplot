@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "polyplot"
+version = "0.1.0"
+description = "Opinionated multipanel publication figures: matplotlib panels drawn at exact size, assembled as SVG."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.9",
+    "numpy>=1.24",
+    "cairosvg>=2.7",
+    "pillow>=9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+polyplot = "polyplot.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/polyplot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
