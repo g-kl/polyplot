@@ -134,12 +134,6 @@ main {
   font-weight: 700;
   line-height: var(--line-tight);
 }
-.brand-tagline {
-  display: block;
-  margin-top: 0.35rem;
-  color: var(--c-ink-muted);
-  font-size: var(--size-tiny);
-}
 
 .navtree, .navtree ol {
   list-style: none;

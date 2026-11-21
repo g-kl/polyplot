@@ -51,7 +51,7 @@ NAV = HERE / "nav.yaml"
 
 SITE = {
     "title": "polyplot",
-    "tagline": "multipanel publication figures from matplotlib panels",
+    "tagline": "multipanel publication figures from matplotlib panels",   # meta description only
     "repo": "https://github.com/g-kl/polyplot",
 }
 CODE_URL = SITE["repo"] + "/blob/main/"

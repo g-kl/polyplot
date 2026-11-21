@@ -20,7 +20,6 @@
   <nav class="sidebar" aria-label="contents">
     <a class="brand" href="#top">
       <span class="brand-title">polyplot</span>
-      <span class="brand-tagline">multipanel publication figures from matplotlib panels</span>
     </a>
 
     <ol class="navtree">
@@ -116,7 +115,6 @@
 
   <header class="pagehead front">
     <h1>polyplot</h1>
-    <p class="lede">multipanel publication figures from matplotlib panels</p>
   </header>
 
   <div class="summary">
@@ -161,7 +159,6 @@
 
   <h2 id="why">why do we need this</h2>
 <figure class="figure wide"><a href="assets/figures/demo.svg"><img src="assets/figures/demo.svg" alt="This is what we&#x27;re going to build. Panel a is a premade svg, b–h are matplotlib"></a><figcaption>This is what we're going to build. Panel a is a premade svg, b–h are matplotlib</figcaption></figure>
-<h3 id="why-why-do-we-need-this">why do we need this?</h3>
 <p>In the past I've made figures in two ways:</p>
 <ul>
 <li>Make the entire thing in matplotlib using gridspec. This was horrifying, especially pre LLM. It's hard to make complicated placements. But more prohibitively, it's pretty much impossible once one of the panels is a premade image, like a cartoon you draw elsewhere. </li>
@@ -175,7 +172,7 @@
 <p class="lede">canvas -> figure</p>
 <p>polyplot builds figures from panel functions and a specified layout. we'll first start with how to build a panel.</p>
 <h3 id="panel-making-a-little-panel">making a little panel</h3>
-<p>A panel is just a function decorated with <code>@pp.panel</code>. It receives as input a canvas, <code>c</code>, and returns a matplotlib figure.</p>
+<p>A panel is just a function decorated with <code>@pp.panel</code>. It receives a canvas, <code>c</code>, holding a matplotlib figure already at the panel's final size, and draws into it.</p>
 <figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">48</span><span class="nd">@pp</span><span class="o">.</span><span class="n">panel</span>
 <span class="linenos">49</span><span class="k">def</span><span class="w"> </span><span class="nf">somites</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
 <span class="linenos">50</span>    <span class="n">stage</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">somites</span><span class="p">()</span>
@@ -195,32 +192,7 @@
 <div class="hl"><pre><span></span><code><span class="n">somites</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"somites.svg"</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="mf">1.7</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
 </code></pre></div>
 
-<figure class="figure native"><a href="assets/figures/somites.svg"><img src="assets/figures/somites.svg" alt="`somites` alone at 1.7 × 1.8 in, at the same scale as the figure above. Its text is already the size it will be in the figure." width="255"></a><figcaption>`somites` alone at 1.7 × 1.8 in, at the same scale as the figure above. Its text is already the size it will be in the figure.</figcaption></figure>
-<h3 id="panel-placing-things-in-inches">placing things in inches</h3>
-<p>To skip the default margins, pass <code>c.axes</code> a box: <code>(x, y, w, h)</code> in inches from the panel's bottom-left corner. <code>c.w</code> and <code>c.h</code> are the panel's size, so a box can stretch with it. The two embeddings put the points at the top of the panel and a key or colorbar at the bottom:</p>
-<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">16</span><span class="k">def</span><span class="w"> </span><span class="nf">map_axes</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">bottom</span><span class="p">):</span>
-<span class="linenos">17</span><span class="w">    </span><span class="sd">"""A bare axes over the top of the panel, framed on the embedding's dense region."""</span>
-<span class="linenos">18</span>    <span class="n">box</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.24</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="mf">0.28</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">h</span> <span class="o">-</span> <span class="n">bottom</span> <span class="o">-</span> <span class="mf">0.04</span><span class="p">)</span>
-<span class="linenos">19</span>    <span class="n">ax</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">box</span><span class="p">)</span>
-<span class="linenos">20</span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">embedding</span><span class="p">()</span>
-<span class="linenos">21</span>    <span class="n">xlim</span><span class="p">,</span> <span class="n">ylim</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">window</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">box</span><span class="p">)</span>
-<span class="linenos">22</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">xlim</span><span class="p">)</span>
-<span class="linenos">23</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">ylim</span><span class="p">)</span>
-<span class="linenos">24</span>    <span class="n">pm</span><span class="o">.</span><span class="n">bare</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
-<span class="linenos">25</span>    <span class="k">return</span> <span class="n">ax</span>
-</pre></div>
-<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L16-L25">examples/demo/panels.py, lines 16-25</a></figcaption></figure>
-<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">28</span><span class="nd">@pp</span><span class="o">.</span><span class="n">panel</span>
-<span class="linenos">29</span><span class="k">def</span><span class="w"> </span><span class="nf">types_map</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
-<span class="linenos">30</span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">embedding</span><span class="p">()</span>
-<span class="linenos">31</span>    <span class="n">ax</span> <span class="o">=</span> <span class="n">map_axes</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.50</span><span class="p">)</span>
-<span class="linenos">32</span>    <span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">to_rgb</span><span class="p">(</span><span class="n">TYPE</span><span class="p">[</span><span class="n">t</span><span class="p">])</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="n">TYPES</span><span class="p">])[</span><span class="n">k</span><span class="p">]</span>
-<span class="linenos">33</span>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">rgb</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="linenos">34</span>    <span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">((</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.44</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">TYPE</span><span class="o">.</span><span class="n">items</span><span class="p">()),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</pre></div>
-<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L28-L34">examples/demo/panels.py, lines 28-34</a></figcaption></figure>
-<p><code>c.key(box, items)</code> and <code>c.cbar(box, mappable, label)</code> draw a legend and a flat colorbar in a box, the same way <code>c.axes</code> places axes.</p>
-<p>The 50,000 points are drawn with <code>rasterized=True</code>, so they become one embedded image at 300 dpi while the axes and text stay vector.</p>
+<figure class="figure native"><a href="assets/figures/somites.svg"><img src="assets/figures/somites.svg" alt="`somites` alone at 1.7 × 1.8 in" width="255"></a><figcaption>`somites` alone at 1.7 × 1.8 in</figcaption></figure>
 <aside class="aside">
 <p class="aside-label">plain functions</p>
 <p>Any function <code>f(w, h)</code> that returns a matplotlib figure of that size works as a panel, with no decorator and no polyplot import. The demo's <code>calibration</code> is one. Existing plotting code can join a figure as it is.</p>
@@ -231,8 +203,8 @@
 <div class="hl"><pre><span></span><code><span class="n">embryo</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">svg_file</span><span class="p">(</span><span class="s2">"assets/mouse_embryo.svg"</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
 </code></pre></div>
 
-<p>The path is relative to the file that calls <code>svg_file</code>, not to wherever you run python from. The result is a panel like any other: it goes in a row, gets a letter, and can sit inside a box.</p>
-<h3 id="cartoon-its-size">its size</h3>
+<p>The path is relative to the file that calls <code>svg_file</code>, not to wherever you run python from.</p>
+<h3 id="cartoon-sizing">sizing</h3>
 <p>This svg in its natural form is too big for a 1.8 in row. <code>h=1.8</code> scales it to 1.8 in tall and keeps its shape, so it comes out 1.3 in wide. <code>w=</code> does the same from the width.</p>
 <p>Without <code>h=</code>, polyplot still shrinks it to the row height, but warns:</p>
 <div class="hl"><pre><span></span><code>polyplot  native.svg  6.50 x 1.90 in  3 rendered, 0 cached, 1 svg files  (1.1 s)
@@ -257,16 +229,15 @@
 </code></pre></div>
 
 <figure class="figure wide"><a href="assets/figures/row1.svg"><img src="assets/figures/row1.svg" alt="The first row. The cartoon&#x27;s 1.3 in width comes from its aspect ratio; the other three panels split the remaining 5.1 in evenly."></a><figcaption>The first row. The cartoon's 1.3 in width comes from its aspect ratio; the other three panels split the remaining 5.1 in evenly.</figcaption></figure>
-<p><code>pp.Figure("imgs/demo")</code> names the output, relative to <code>figure.py</code>. <code>build()</code> writes <code>imgs/demo.svg</code>, <code>.pdf</code> and <code>.png</code>, and keeps each rendered panel in <code>imgs/panels/</code>.</p>
-<h3 id="rows-how-sizes-are-decided">how sizes are decided</h3>
-<p>All sizes are in inches.</p>
+<p><code>build()</code> writes <code>imgs/demo.svg</code>, <code>.pdf</code> and <code>.png</code>, and keeps each rendered panel in <code>imgs/panels/</code>.</p>
+<h3 id="rows-how-panel-sizes-are-determined">how panel sizes are determined</h3>
 <ul>
-<li><strong>Height.</strong> Every panel in a row gets the row's height, <code>h=1.8</code>.</li>
+<li><strong>Height.</strong> Every panel in a row gets the row's height, <code>h=1.8</code> in the example above.</li>
 <li><strong>Width.</strong> Some panels, like the cartoon, have a fixed width. The rest split what's left evenly.</li>
-<li><strong>The page</strong> is 6.5 in wide with 0.05 in of padding on each side, so a row has 6.4 in to fill. Change it per figure or in the theme.</li>
+<li><strong>Page</strong> is 6.5 in wide with 0.05 in of padding on each side, so a row has 6.4 in to fill. Change it per figure or in the theme.</li>
 <li><strong>No gaps.</strong> Panels sit edge to edge. The space between two plots is the margins inside each panel.</li>
 </ul>
-<p>To set widths yourself, give one per panel, with <code>None</code> for "share what's left":</p>
+<p>To set widths yourself, give one per panel, with <code>None</code> for "split what's left":</p>
 <div class="hl"><pre><span></span><code><span class="n">fig</span><span class="o">.</span><span class="n">row</span><span class="p">([</span><span class="n">embryo</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">somites</span><span class="p">],</span> <span class="n">w</span><span class="o">=</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
 </code></pre></div>
 
@@ -276,7 +247,7 @@
 <p><code>fig.grid([[a, b, c], [d, e, f]], w=[...], h=[...])</code> lays out rows that share column widths, so the panels in each column line up from row to row. Rows made with <code>fig.row</code> don't line up with each other.</p>
 </aside>
 <h2 id="boxes">4. group panels in boxes</h2>
-<p>It is sometimes helpful to add structure within a figure. I like these little boxes around panels.</p>
+<p>It is sometimes helpful to add structure within a figure. I like these little boxes around panels. Below, we make them with <code>pp.box</code></p>
 <figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos"> 1</span><span class="kn">import</span><span class="w"> </span><span class="nn">polyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
 <span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">panels</span><span class="w"> </span><span class="kn">import</span> <span class="n">calibration</span><span class="p">,</span> <span class="n">conditions</span><span class="p">,</span> <span class="n">heldout</span><span class="p">,</span> <span class="n">somites</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">volcano</span>
 <span class="linenos"> 3</span>
@@ -345,34 +316,30 @@
 <p>Letter case, format (<code>(a)</code>, <code>a.</code>), size, weight and font are all theme settings. See <a href="#changing">changing it</a>.</p>
 </aside>
 <h2 id="build">6. build and iterate</h2>
-<p><code>fig.build()</code>, or <code>polyplot build figure.py</code> from the shell, renders every panel, nests them into one svg, runs the checks, and writes the svg, pdf and png. The demo prints:</p>
+<p><code>fig.build()</code> renders every panel, nests them into one svg, runs the checks, and writes the svg, pdf and png. The demo prints:</p>
 <div class="hl"><pre><span></span><code>polyplot  imgs/demo.svg  6.50 x 3.60 in  7 rendered, 0 cached, 1 svg files  (2.4 s)
   warn   time_map  empty margin (in): bottom 0.16
   wrote  demo.svg, demo.pdf, demo.png
 </code></pre></div>
 
-<p>The warning is the space left under c's colorbar, which sits level with b's key. It's kept on purpose so the overlay below has something to show.</p>
-<p>When a panel breaks one of the rules, the report says which panel and why. Here, from a panel with a 5 pt axis label and a title:</p>
+<p>The warning is that there is dead space left under c's colorbar. I'm okay with that.</p>
+<p>The report will say if there if the checks we run find anything weird. Here, from a panel with a 5 pt axis label and a title:</p>
 <div class="hl"><pre><span></span><code>polyplot  tiny.svg  6.50 x 1.90 in  1 rendered, 0 cached  (0.3 s)
   error  somites  5 pt text under the 6 pt floor: 'stage'
   warn   somites  axes title 'somites'
   wrote  tiny.svg, tiny.pdf, tiny.png
 </code></pre></div>
 
-<p>Errors raise <code>pp.CheckError</code> after the files are written, so you can still look at them; warnings don't stop the build. <code>pp.Figure(..., strict=False)</code>, or <code>--no-strict</code>, reports errors without raising. The full list is under <a href="#checks">checks</a>.</p>
-<p>The error you'll hit most is a label that doesn't fit. Each panel is clipped at its edges, so long category names in the default margins get cut off, and the build says where:</p>
-<div class="hl"><pre><span></span><code>  error  pathways  cut off at the left edge by 0.25 in: 'Wnt signaling', 'Notch signaling', 'FGF signaling' (needs more left margin)
-</code></pre></div>
-
-<p><code>c.axes(margins=(0.75, 0.30, 0.06, 0.12))</code> gives them room.</p>
+<p>The full list of things we check is in <a href="#checks">checks</a>. The main ones are for things where labels get cut off, text too small, colors reused, deadspace, and things like this.</p>
 <h3 id="build-overlay">overlay</h3>
+<p>We can also generate these overlays to see what the layout looks like and if there are issues. In this case we have our little deadspace block.</p>
 <div class="hl"><pre><span></span><code>polyplot build figure.py --overlay
 </code></pre></div>
 
 <p>also writes <code>demo.overlay.png</code>, which draws the layout over the figure:</p>
-<figure class="figure wide"><a href="assets/figures/demo_overlay.png"><img src="assets/figures/demo_overlay.png" alt="Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. An empty margin over 0.12 in (dead space) is shaded magenta, like the strip under c&#x27;s colorbar."></a><figcaption>Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. An empty margin over 0.12 in (dead space) is shaded magenta, like the strip under c's colorbar.</figcaption></figure>
+<figure class="figure wide"><a href="assets/figures/demo_overlay.png"><img src="assets/figures/demo_overlay.png" alt="Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. Any empty margin over 0.12 in is shaded magenta, like the strip under c&#x27;s colorbar."></a><figcaption>Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. Any empty margin over 0.12 in is shaded magenta, like the strip under c's colorbar.</figcaption></figure>
 <h3 id="build-iterating">iterating</h3>
-<p>Building the whole figure takes a few seconds. When you're working on one panel, there are faster ways:</p>
+<p>you don't have to build the whole figure everytime. you can build in the following ways:</p>
 <div class="hl"><pre><span></span><code>polyplot build figure.py --cache              # reuse panels whose code, size and theme are unchanged
 polyplot build figure.py --panel volcano      # redraw one panel, reuse the rest
 polyplot watch figure.py --overlay --serve 8765   # rebuild on every save, preview at http://127.0.0.1:8765/
@@ -380,7 +347,7 @@ polyplot watch figure.py --overlay --serve 8765   # rebuild on every save, previ
 
 <p>The cache keys each panel on its own source code. Editing <code>volcano</code> redraws only <code>volcano</code>. Editing something many panels share, like <code>data.py</code> or the palettes at the top of <code>panels.py</code>, redraws all of them. If a panel reads a file, <code>c.depends_on(path)</code> makes it redraw when the file changes.</p>
 <h2 id="defaults">the house style</h2>
-<p>Below we go through <code>pp.Theme</code>, a frozen dataclass of named settings. These are the values of the default preset, <code>compact</code>.</p>
+<p>Below we go through <code>pp.Theme</code>, which specifies the house style. These are the values of the default preset, <code>compact</code>.</p>
 <h3 id="defaults-type">type</h3>
 <table>
 <thead>

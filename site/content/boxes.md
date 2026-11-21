@@ -1,4 +1,4 @@
-It is sometimes helpful to add structure within a figure. I like these little boxes around panels.
+It is sometimes helpful to add structure within a figure. I like these little boxes around panels. Below, we make them with `pp.box`
 
 {{code examples/demo/figure.py}}
 

@@ -1,4 +1,4 @@
-Below we go through `pp.Theme`, a frozen dataclass of named settings. These are the values of the default preset, `compact`.
+Below we go through `pp.Theme`, which specifies the house style. These are the values of the default preset, `compact`.
 
 ### type
 

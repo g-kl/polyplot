@@ -13,18 +13,16 @@ fig.build()
 
 {{figure row1 --wide | The first row. The cartoon's 1.3 in width comes from its aspect ratio; the other three panels split the remaining 5.1 in evenly.}}
 
-`pp.Figure("imgs/demo")` names the output, relative to `figure.py`. `build()` writes `imgs/demo.svg`, `.pdf` and `.png`, and keeps each rendered panel in `imgs/panels/`.
+`build()` writes `imgs/demo.svg`, `.pdf` and `.png`, and keeps each rendered panel in `imgs/panels/`.
 
-### how sizes are decided
+### how panel sizes are determined
 
-All sizes are in inches.
-
-- **Height.** Every panel in a row gets the row's height, `h=1.8`.
+- **Height.** Every panel in a row gets the row's height, `h=1.8` in the example above.
 - **Width.** Some panels, like the cartoon, have a fixed width. The rest split what's left evenly.
-- **The page** is 6.5 in wide with 0.05 in of padding on each side, so a row has 6.4 in to fill. Change it per figure or in the theme.
+- **Page** is 6.5 in wide with 0.05 in of padding on each side, so a row has 6.4 in to fill. Change it per figure or in the theme.
 - **No gaps.** Panels sit edge to edge. The space between two plots is the margins inside each panel.
 
-To set widths yourself, give one per panel, with `None` for "share what's left":
+To set widths yourself, give one per panel, with `None` for "split what's left":
 
 ```python
 fig.row([embryo, types_map, time_map, somites], w=[None, 2.0, None, None], h=1.8)

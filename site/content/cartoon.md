@@ -4,9 +4,9 @@ Schematics and cartoons are often easier to make elsewhere (biorender, illustrat
 embryo = pp.svg_file("assets/mouse_embryo.svg", h=1.8)
 ```
 
-The path is relative to the file that calls `svg_file`, not to wherever you run python from. The result is a panel like any other: it goes in a row, gets a letter, and can sit inside a box.
+The path is relative to the file that calls `svg_file`, not to wherever you run python from.
 
-### its size
+### sizing
 
 This svg in its natural form is too big for a 1.8 in row. `h=1.8` scales it to 1.8 in tall and keeps its shape, so it comes out 1.3 in wide. `w=` does the same from the width.
 
