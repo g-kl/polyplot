@@ -1,0 +1,51 @@
+{% import "_nav.html" as navmacro with context %}
+{%- set navlink = navmacro.navlink -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site.title }}</title>
+<meta name="description" content="{{ site.tagline }}">
+
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+
+<a class="skip" href="#content">skip to the writing</a>
+
+<div class="shell">
+
+  <nav class="sidebar" aria-label="contents">
+    <a class="brand" href="#top">
+      <span class="brand-title">{{ site.title }}</span>
+      <span class="brand-tagline">{{ site.tagline }}</span>
+    </a>
+
+    <ol class="navtree">
+      {% for item in nav %}
+        <li class="navpart"><span>{{ item.part }}</span>
+          <ol>
+          {% for p in item.pages %}
+            {{ navlink(p) }}
+          {% endfor %}
+          </ol>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <div class="sidefoot">
+      <a href="{{ site.repo }}">the repository &#8599;</a>
+    </div>
+  </nav>
+
+  <main id="content">
+    {% block main %}{% endblock %}
+  </main>
+
+</div>
+</body>
+</html>

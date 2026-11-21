@@ -1,10 +1,11 @@
 """Layout nodes and their size resolution. Geometry is in inches, origin top-left, y down."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 from . import svgtext
 from .panel import Panel, as_panel
+from .theme import LETTERS, Theme
 
-LETTERS = "abcdefghijklmnopqrstuvwxyz"
+BOX_FIELDS = tuple(f.name for f in fields(Theme) if f.name.startswith("box_"))
 
 
 class LayoutError(ValueError):
@@ -31,6 +32,7 @@ class BoxGeom:
     y0: float
     x1: float
     y1: float
+    theme: object = None                     # the figure theme with this box's overrides
 
 
 @dataclass
@@ -153,7 +155,8 @@ class Item(Node):
                 k = min(w / pw, h / ph)
                 pw, ph = pw * k, ph * k
                 ctx.notes.append(("warn", name, f"svg scaled by {k:.3f} to fit its "
-                                                f"{w:.3f} x {h:.3f} in cell; font sizes not guaranteed"))
+                                                f"{w:.3f} x {h:.3f} in cell; font sizes not guaranteed "
+                                                f"(svg_file(..., h=) sets the size)"))
         ds = self.dead_space if self.dead_space is not None else self.panel.dead_space
         ctx.cells.append(Cell(self.panel, name, x, y, w, h, pw, ph, ds))
         letter = self.letter if self.letter is not None else self.panel.letter
@@ -222,13 +225,25 @@ class Linear(Node):
     def place(self, x, y, w, h, ctx, lettered, where):
         t = ctx.theme
         total = w if self.axis == "h" else h
-        sizes, offs = split(total, self._main(t), self._gap(t), where, self.justify)
+        main = self._main(t)
+        if self.axis == "h":
+            main = [_fit_row(c, m, h) if s is None else m
+                    for c, s, m in zip(self.children, self.sizes, main)]
+        sizes, offs = split(total, main, self._gap(t), where, self.justify)
         for i, (c, s, o) in enumerate(zip(self.children, sizes, offs)):
             sub = f"{where}, item {i + 1}"
             if self.axis == "h":
                 c.place(x + o, y, s, h, ctx, lettered, sub)
             else:
                 c.place(x, y + o, w, s, ctx, lettered, sub)
+
+
+def _fit_row(child, width, h):
+    """The width a fixed svg taller than its row will have once scaled down to the row height."""
+    if (isinstance(child, Item) and child.panel.fixed and child.w is None and child.h is None
+            and child.panel.h > h + 1e-6):
+        return child.panel.w * h / child.panel.h
+    return width
 
 
 class Grid(Node):
@@ -294,18 +309,32 @@ def _title_h(title, t):
 
 
 class Box(Node):
-    """A rounded border around ``child`` with its title set into the top edge."""
+    """A rounded border around ``child`` with its title set into the top edge.
 
-    def __init__(self, title, child, letter=False, letter_offset=None, name=None):
+    ``style`` overrides the theme's ``box_*`` fields for this box, named without the prefix:
+    ``color``, ``lw``, ``title_color``, ``title_size``, ``corner_pt`` and so on.
+    """
+
+    def __init__(self, title, child, letter=False, letter_offset=None, name=None, style=None):
         self.title = title
         self.child = node(child)
         self.letter = letter
         self.letter_offset = letter_offset
         self.name = name or title
         self.w = self.h = None
+        self.style = {f"box_{k}": v for k, v in (style or {}).items()}
+        unknown = sorted(k[4:] for k in self.style if k not in BOX_FIELDS)
+        if unknown:
+            raise TypeError(f"box {title!r}: no box style {', '.join(map(repr, unknown))}; "
+                            f"choose from {', '.join(k[4:] for k in BOX_FIELDS)}")
+
+    def theme(self, t):
+        """``t`` with this box's style applied."""
+        return t.replace(**self.style) if self.style else t
 
     def chrome(self, t):
         """(left, top, right, bottom) inches between the box's cell and its content."""
+        t = self.theme(t)
         pl, pb, pr, pt = t.box_pad
         gutter = t.box_letter_gutter if self.letter else 0.0
         return (t.box_inset + gutter + pl, t.box_inset + _title_h(self.title, t) / 2 + pt,
@@ -326,8 +355,8 @@ class Box(Node):
         return ch + top + b
 
     def place(self, x, y, w, h, ctx, lettered, where):
-        t = ctx.theme
-        l, top, r, b = self.chrome(t)
+        t = self.theme(ctx.theme)
+        l, top, r, b = self.chrome(ctx.theme)
         gutter = t.box_letter_gutter if self.letter else 0.0
         if self.letter:
             explicit = self.letter if isinstance(self.letter, str) else None
@@ -335,7 +364,7 @@ class Box(Node):
                                   tuple(self.letter_offset or (0.0, 0.0))))
         ctx.boxes.append(BoxGeom(self.title, x + t.box_inset + gutter,
                                  y + t.box_inset + _title_h(self.title, t) / 2,
-                                 x + w - t.box_inset, y + h - t.box_inset))
+                                 x + w - t.box_inset, y + h - t.box_inset, t))
         if w - l - r <= 0 or h - top - b <= 0:
             raise LayoutError(f"{where}: box {self.title!r} too small for its padding")
         self.child.place(x + l, y + top, w - l - r, h - top - b, ctx,
@@ -382,9 +411,14 @@ def grid(rows, w=None, h=None, gap=None, row_gap=None):
     return Grid(rows, w=w, h=h, gap=gap, row_gap=row_gap)
 
 
-def box(title, children, *, letter=False, letter_offset=None, name=None):
-    """A titled group border; a list of children is a row. ``letter=True`` gives the box one letter."""
-    return Box(title, children, letter=letter, letter_offset=letter_offset, name=name)
+def box(title, children, *, letter=False, letter_offset=None, name=None, **style):
+    """A titled group border; a list of children is a row. ``letter=True`` gives the box one letter.
+
+    Keyword arguments override the theme's ``box_*`` fields for this box only, named without
+    the prefix: ``pp.box("knockdown", [a, b], color="#8a8a8a", lw=0.5)``.
+    """
+    return Box(title, children, letter=letter, letter_offset=letter_offset, name=name,
+               style=style)
 
 
 def group(children, *, letter=True, letter_offset=None, name=None):
@@ -408,12 +442,19 @@ def resolve(root: Node, width: float, theme, pad: float) -> Plan:
                        if root.sizes[i] is None and c.pref_h(theme) is None]
         raise LayoutError(f"figure height unknown; give rows {missing or '?'} a height (h=)")
     root.place(pad, pad, inner_w, h, ctx, True, "figure")
-    assign_letters(ctx.slots)
+    assign_letters(ctx.slots, theme.letters())
     return Plan(width, h + 2 * pad, ctx.cells, ctx.boxes, ctx.slots, ctx.notes)
 
 
-def assign_letters(slots):
-    used = {s.explicit for s in slots if s.explicit}
-    auto = iter(c for c in LETTERS if c not in used)
+def assign_letters(slots, letters=LETTERS):
+    """Explicit letters as written; the rest from ``letters`` in order, skipping any taken."""
+    used = {s.explicit.lower() for s in slots if s.explicit}
+    auto = iter(c for c in letters if c.lower() not in used)
     for s in slots:
-        s.letter = s.explicit if s.explicit else next(auto)
+        if s.explicit:
+            s.letter = s.explicit
+            continue
+        s.letter = next(auto, None)
+        if s.letter is None:
+            raise LayoutError(f"more lettered panels than letters ({len(letters)}); "
+                              f"set letter= on some of them")

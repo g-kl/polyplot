@@ -67,6 +67,53 @@ def test_title_and_math_warnings(tmp_path):
     assert not any("$\\log_2$ ok" in m for _, m in msgs)
 
 
+def test_text_past_an_edge_is_cut_off(tmp_path):
+    @pp.panel(size=(1.6, 1.5))
+    def p(c):
+        ax = c.axes()
+        ax.barh([0, 1, 2], [3, 5, 2])
+        ax.set_yticks([0, 1, 2], ["Wnt signaling", "Notch signaling", "FGF signaling"])
+
+    errs = [m for lvl, m in levels(p.save(tmp_path / "p.svg")) if lvl == "error"]
+    assert len(errs) == 1
+    assert errs[0].startswith("cut off at the left edge by ")
+    assert "'Notch signaling'" in errs[0] and "more left margin" in errs[0]
+
+
+def test_non_text_past_an_edge_is_cut_off(tmp_path):
+    @pp.panel(size=(2.0, 1.5))
+    def p(c):
+        ax = c.axes()
+        ax.set_xlim(0, 1)
+        ax.plot([0, 1.3], [0, 1], clip_on=False)
+
+    errs = [m for lvl, m in levels(p.save(tmp_path / "p.svg")) if lvl == "error"]
+    assert len(errs) == 1 and "right edge" in errs[0] and "something other than text" in errs[0]
+
+
+def test_undrawn_tick_labels_are_not_cut_off(tmp_path):
+    @pp.panel(size=(2.0, 1.5))
+    def p(c):
+        ax = c.axes(margins=(0.40, 0.30, 0.06, 0.04))
+        ax.plot([0, 1], [0, 35])
+        ax.set_ylim(0, 35)          # the locator still makes a tick at 40, above the panel
+
+    assert 40 in ax_ticks(p, tmp_path)
+    assert levels(p.save(tmp_path / "p.svg")) == []
+
+
+def ax_ticks(p, tmp_path):
+    import matplotlib as mpl
+    from polyplot.panel import Canvas
+    with mpl.rc_context(T.rc()):
+        c = Canvas(2.0, 1.5, T)
+        p.fn(c)
+        c.fig.draw_without_rendering()
+        ticks = list(c.fig.axes[0].get_yticks())
+        plt.close(c.fig)
+    return ticks
+
+
 def test_colorbar_label_is_not_a_title(tmp_path):
     @pp.panel(size=(2.0, 1.5))
     def p(c):
@@ -80,7 +127,7 @@ def test_colorbar_label_is_not_a_title(tmp_path):
 def test_callable_panel_and_size_mismatch(tmp_path):
     def good(w, h):
         fig = plt.figure(figsize=(w, h))
-        fig.add_subplot().plot([0, 1])
+        fig.add_axes([0.25, 0.3, 0.7, 0.6]).plot([0, 1])
         return fig
 
     def bad(w, h):
@@ -183,3 +230,11 @@ def test_editing_one_panel_keeps_siblings_cached(tmp_path, monkeypatch):
     linecache.clearcache()
     mod = importlib.reload(mod)
     assert mod.one.fingerprint() != after["one"] and mod.two.fingerprint() != after["two"]
+
+
+def test_svg_file_with_text_elements_warns(tmp_path):
+    svg = tmp_path / "labeled.svg"
+    svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="1in">'
+                   '<text x="5" y="20">E9.5</text></svg>')
+    r = pp.svg_file(svg).draw(1.0, 1.0, pp.Theme(), tmp_path / "unused.svg")
+    assert [f.level for f in r.findings] == ["warn"] and "outlines" in r.findings[0].message

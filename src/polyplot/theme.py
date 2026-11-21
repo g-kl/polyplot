@@ -1,4 +1,4 @@
-"""The house style: one frozen Theme holding every size, colour and layout constant."""
+"""The house style: one frozen Theme holding every size, color and layout constant."""
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 
@@ -7,6 +7,18 @@ from cycler import cycler
 
 from .fonts import SANS, register_fonts
 from .palettes import INK, MUTED
+
+LETTERS = "abcdefghijklmnopqrstuvwxyz"
+LETTER_CASES = ("lower", "upper")
+
+
+def math_rc(font: str, mathtext: str) -> dict:
+    """rcParams for mathtext. ``"custom"`` sets math in ``font`` itself."""
+    rc = {"mathtext.fontset": mathtext}
+    if mathtext == "custom":
+        rc.update({"mathtext.rm": font, "mathtext.sf": font, "mathtext.tt": font,
+                   "mathtext.it": f"{font}:italic", "mathtext.bf": f"{font}:bold"})
+    return rc
 
 
 @dataclass(frozen=True)
@@ -36,12 +48,17 @@ class Theme:
     col_gap: float = 0.0
 
     letter_size: float = 16.0
+    letter_case: str = "lower"               # "lower" (a, b, c) or "upper" (A, B, C)
+    letter_format: str = "{}"                # how a letter is printed: "({})" gives (a), "{}." gives a.
+    letter_font: str | None = None           # None: the theme font
+    letter_weight: str = "bold"
     letter_inset: tuple = (0.03, 0.03)       # inches right / down from a cell's top-left corner
     letter_offset: tuple = (0.0, 0.0)        # global nudge, inches, +x right, +y up
     letter_color: str = INK
 
     box_title_size: float = 7.5
     box_color: str = INK
+    box_title_color: str = INK
     box_lw: float = 0.7
     box_inset: float = 0.025                 # border inset from the box's cell, inches
     box_pad: tuple = (0.045, 0.04, 0.045, 0.10)  # border to content: left, bottom, right, top
@@ -61,12 +78,22 @@ class Theme:
     font_floor: float = 6.0
     dead_space: float = 0.12
 
+    def __post_init__(self):
+        if self.letter_case not in LETTER_CASES:
+            raise ValueError(f"letter_case must be one of {LETTER_CASES}, not {self.letter_case!r}")
+        if "{}" not in self.letter_format:
+            raise ValueError(f"letter_format needs a {{}} for the letter, got {self.letter_format!r}")
+
+    def letters(self) -> str:
+        """The automatic letter sequence, in the theme's case."""
+        return LETTERS.upper() if self.letter_case == "upper" else LETTERS
+
     def rc(self) -> dict:
         register_fonts()
         return {
             "font.family": self.font,
             "font.size": self.fs_text,
-            "mathtext.fontset": self.mathtext,
+            **math_rc(self.font, self.mathtext),
             "axes.unicode_minus": False,
             "svg.fonttype": "path",
             "svg.hashsalt": "polyplot",

@@ -1,0 +1,29 @@
+/* Every color, size and spacing value the site uses; site.css holds no hex values.
+ * The same values as the linfo notes, so the two sites read as one family. */
+:root {
+  --c-bg: #eef2f7;
+  --c-sheet: #ffffff;
+  --c-ink: #1c1b22;
+  --c-ink-muted: #6b6875;
+  --c-ink-faint: #9a97a4;
+  --c-hairline: #e2e6ec;
+  --c-hairline-strong: #c5ccd6;
+  --c-accent: #0f6b6e;
+  --c-accent-soft: #e6f0f0;
+  --c-wash: #f7f9fc;
+  --c-flag: #b5476b;
+  --font: 'LM Sans', 'Computer Modern Sans', 'Helvetica Neue', Helvetica, sans-serif;
+  --font-mono: 'SF Mono', 'DejaVu Sans Mono', ui-monospace, monospace;
+  --size: 17px;
+  --size-small: 14.5px;
+  --size-tiny: 12.5px;
+  --size-code: 14px;
+  --line: 1.68;
+  --line-tight: 1.35;
+  --column: 44rem;
+  --sidebar: 15.5rem;
+  --margin-note: 13rem;
+  --gutter: 2.5rem;
+  --block: 1.55rem;
+  --radius: 3px;
+}

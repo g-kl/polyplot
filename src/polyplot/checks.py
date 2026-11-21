@@ -1,4 +1,4 @@
-"""Checks on rendered svgs: forbidden colours, page width, dead space, unconverted text, palettes."""
+"""Checks on rendered svgs: forbidden colors, page width, dead space, unconverted text, palettes."""
 import base64
 import io
 import re
@@ -22,11 +22,11 @@ def _tab_name(h):
     return _TAB_NAMES.get(h, "tab20")
 
 
-def tab_colours(svg_text: str, min_pixels: int = 25, min_frac: float = 0.002) -> list:
-    """tab10/tab20 colours used in vector fills/strokes, or as embedded-png pixels.
+def tab_colors(svg_text: str, min_pixels: int = 25, min_frac: float = 0.002) -> list:
+    """tab10/tab20 colors used in vector fills/strokes, or as embedded-png pixels.
 
-    A raster colour counts when at least ``min_pixels`` and ``min_frac`` of the opaque pixels
-    are exactly that colour (so a smooth colormap passing through one is not flagged); the
+    A raster color counts when at least ``min_pixels`` and ``min_frac`` of the opaque pixels
+    are exactly that color (so a smooth colormap passing through one is not flagged); the
     two tab greys are not checked in rasters.
     """
     found = {"#" + m.lower() for m in _HEX.findall(svg_text)} & palettes.FORBIDDEN
@@ -49,12 +49,12 @@ def tab_colours(svg_text: str, min_pixels: int = 25, min_frac: float = 0.002) ->
     return sorted(found)
 
 
-def colour_findings(path, where) -> list:
-    bad = tab_colours(Path(path).read_text(errors="ignore"))
+def color_findings(path, where) -> list:
+    bad = tab_colors(Path(path).read_text(errors="ignore"))
     if not bad:
         return []
     shown = ", ".join(f"{h} ({_tab_name(h)})" for h in bad)
-    return [Finding("error", where, f"tab10/tab20 colours: {shown}")]
+    return [Finding("error", where, f"tab10/tab20 colors: {shown}")]
 
 
 def width_findings(w_in, page_w, where="figure") -> list:
@@ -116,7 +116,7 @@ def dead_space_findings(img, cells, dpi, limit) -> tuple:
 
 
 def palette_findings() -> list:
-    return [Finding("warn", "palettes", f"roles {a!r} and {b!r} share {j:.0%} of their colours")
+    return [Finding("warn", "palettes", f"roles {a!r} and {b!r} share {j:.0%} of their colors")
             for a, b, j in palettes.reuse_report()]
 
 
@@ -130,8 +130,8 @@ def report(findings, header=None) -> str:
 
 
 def check_svg(path, page_w=6.5) -> list:
-    """Standalone checks for any svg: width, tab colours, text not converted to paths."""
+    """Standalone checks for any svg: width, tab colors, text not converted to paths."""
     path = Path(path)
     w, _ = compose.native_size(compose.parse(path))
-    return (width_findings(w, page_w, path.name) + colour_findings(path, path.name)
+    return (width_findings(w, page_w, path.name) + color_findings(path, path.name)
             + text_element_findings(path, path.name))

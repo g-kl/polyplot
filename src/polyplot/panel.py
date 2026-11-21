@@ -60,17 +60,58 @@ _MATHY = re.compile(r"\blog_?\d|\^|_\{|[Ͱ-Ͽ]|<=|>=|!="
                     r"|\b(?:alpha|beta|gamma|delta|Delta|epsilon|lambda|rho|sigma|theta|tau|omega)\b")
 
 
+CUTOFF_TOL = 0.01   # inches drawn past a panel edge before it counts as cut off
+
+
 def _examples(texts, n=3):
     uniq = list(dict.fromkeys(texts))
     shown = ", ".join(repr(s) for s in uniq[:n])
     return shown + (f" +{len(uniq) - n} more" if len(uniq) > n else "")
 
 
+def _drawn_texts(fig):
+    """Visible text, minus labels of ticks outside the view limits: matplotlib keeps those
+    but never draws them."""
+    undrawn = set()
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            lo, hi = sorted(axis.get_view_interval())
+            eps = 1e-9 * max(hi - lo, 1e-300)
+            for tick in axis.get_major_ticks() + axis.get_minor_ticks():
+                loc = tick.get_loc()
+                if loc is None or not lo - eps <= loc <= hi + eps:
+                    undrawn.update((id(tick.label1), id(tick.label2)))
+    return [t for t in fig.findobj(Text)
+            if t.get_visible() and t.get_text().strip() and id(t) not in undrawn]
+
+
+def cutoff_findings(fig, name):
+    """An error per edge that drawn content runs past. The panel's cell clips at its edges,
+    so whatever is out there is missing from the figure."""
+    W, H = fig.get_size_inches()
+    bb = fig.get_tightbbox()
+    over = {"left": -bb.x0, "bottom": -bb.y0, "right": bb.x1 - W, "top": bb.y1 - H}
+    edges = {e: d for e, d in over.items() if d > CUTOFF_TOL}
+    if not edges:
+        return []
+    names = {e: [] for e in edges}
+    for t in _drawn_texts(fig):
+        x0, y0, x1, y1 = t.get_window_extent().extents / fig.dpi
+        for e, d in (("left", -x0), ("bottom", -y0), ("right", x1 - W), ("top", y1 - H)):
+            if e in names and d > CUTOFF_TOL:
+                names[e].append(t.get_text())
+    return [Finding("error", name, f"cut off at the {e} edge by {d:.2f} in: "
+                                   f"{_examples(names[e]) if names[e] else 'something other than text'}"
+                                   f" (needs more {e} margin)")
+            for e, d in edges.items()]
+
+
 def inspect_figure(fig, name, theme, small=None):
-    """Findings (font floor, titles, bare math) and axes boxes in inches for a finished figure."""
+    """Findings (cut off, font floor, titles, bare math) and axes boxes in inches for a
+    finished figure."""
     fig.draw_without_rendering()
     W, H = fig.get_size_inches()
-    findings, tiny, allowed, mathy = [], {}, [], []
+    findings, tiny, allowed, mathy = cutoff_findings(fig, name), {}, [], []
     for t in fig.findobj(Text):
         s = t.get_text()
         if not t.get_visible() or not s.strip():
@@ -246,7 +287,7 @@ class MplPanel(Panel):
                 self.fn(c)
                 findings = _size_check(c.fig, w, h, self.name)
                 more, axes = inspect_figure(c.fig, self.name, theme, c.small)
-                c.fig.savefig(path, format="svg", transparent=True)
+                c.fig.savefig(path, format="svg", transparent=True, metadata={"Date": None})
             finally:
                 plt.close(c.fig)
         return Rendered(path, w, h, findings + more, axes, c.deps)
@@ -276,7 +317,7 @@ class CallablePanel(Panel):
             try:
                 findings = _size_check(fig, w, h, self.name)
                 more, axes = inspect_figure(fig, self.name, theme, getattr(fig, "_polyplot_small", None))
-                fig.savefig(path, format="svg", transparent=True)
+                fig.savefig(path, format="svg", transparent=True, metadata={"Date": None})
             finally:
                 plt.close(fig)
         return Rendered(path, w, h, findings + more, axes, [])
@@ -453,18 +494,33 @@ class SvgPanel(Panel):
 
 
 class FilePanel(Panel):
-    """An existing svg placed at its native size."""
+    """An existing svg placed at its native size, or scaled uniformly to a given w or h."""
     fixed = True
     cacheable = False
 
-    def __init__(self, path, name=None, letter=True, letter_offset=None, dead_space=None):
+    def __init__(self, path, name=None, letter=True, letter_offset=None, dead_space=None,
+                 w=None, h=None):
         p = Path(path)
-        w, h = compose.native_size(compose.parse(p))
+        nw, nh = compose.native_size(compose.parse(p))
+        if w is not None and h is not None:
+            raise ValueError(f"{p.name}: give w or h, not both; the aspect ratio is kept")
+        if h is not None:
+            w = nw * h / nh
+        elif w is not None:
+            h = nh * w / nw
+        else:
+            w, h = nw, nh
         super().__init__(name or p.stem, w, h, letter, letter_offset, dead_space)
         self.path = p.resolve()
+        self.native = (nw, nh)
 
     def draw(self, w, h, theme, path):
-        return Rendered(self.path, self.w, self.h, [], [], [str(self.path)])
+        findings = []
+        n = self.path.read_text(errors="ignore").count("<text")
+        if n:
+            findings.append(Finding("warn", self.name, f"{n} <text> elements; they render in "
+                                    f"whatever font the viewer has (convert text to outlines)"))
+        return Rendered(self.path, self.w, self.h, findings, [], [str(self.path)])
 
 
 def panel(fn=None, *, size=None, w=None, h=None, letter=True, letter_offset=None, name=None,
@@ -493,12 +549,17 @@ def svg_panel(fn=None, *, size=None, w=None, h=None, letter=True, letter_offset=
     return wrap(fn) if fn is not None else wrap
 
 
-def svg_file(path, *, name=None, letter=True, letter_offset=None, dead_space=None):
-    """An existing svg (relative paths resolve against the caller's directory)."""
+def svg_file(path, *, w=None, h=None, name=None, letter=True, letter_offset=None,
+             dead_space=None):
+    """An existing svg (relative paths resolve against the caller's directory).
+
+    Placed at its native size unless ``w`` or ``h`` (inches) is given, in which case it is
+    scaled uniformly to that width or height.
+    """
     p = Path(path)
     if not p.is_absolute():
         p = user_dir() / p
-    return FilePanel(p, name, letter, letter_offset, dead_space)
+    return FilePanel(p, name, letter, letter_offset, dead_space, w=w, h=h)
 
 
 def as_panel(x) -> Panel:

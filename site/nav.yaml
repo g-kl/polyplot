@@ -1,0 +1,63 @@
+# The outline of the one page, and the only place it lives. Each entry is one file in
+# content/ and one section of docs/index.html, in this order. The title is the section's
+# heading, so a content file never writes its own; its headings start at ###.
+
+- part: start here
+  pages:
+    - file: why.md
+      title: why do we need this
+
+    - file: install.md
+      title: install
+
+- part: tutorial
+  pages:
+    - file: panel.md
+      title: 1. draw a panel
+      blurb: canvas -> figure
+
+    - file: cartoon.md
+      title: 2. add a cartoon
+      blurb: put in a preexisting svg
+
+    - file: rows.md
+      title: 3. lay out a row
+
+    - file: boxes.md
+      title: 4. group panels in boxes
+
+    - file: letters.md
+      title: 5. letters
+      blurb: and how to tweak them
+
+    - file: build.md
+      title: 6. build and iterate
+
+- part: style
+  pages:
+    - file: defaults.md
+      title: the house style
+
+    - file: changing.md
+      title: changing it
+      blurb: fonts, letters, boxes, sizes
+
+    - file: color.md
+      title: colors
+
+- part: reference
+  pages:
+    - file: canvas.md
+      title: panels and the canvas
+
+    - file: layout.md
+      title: layout and the figure
+
+    - file: helpers.md
+      title: matplotlib helpers
+
+    - file: checks.md
+      title: checks
+
+    - file: cli.md
+      title: command line

@@ -49,11 +49,10 @@ def test_scale_axis_linear_and_log(tmp_path):
     render(tmp_path, p)
 
 
-def test_lollipop_boxes_cbar_despine(tmp_path):
+def test_boxes_cbar_despine(tmp_path):
     def p(c):
         a, b, d = c.axes_grid(1, 3, wgap=0.35)[0]
-        pm.lollipop(a, 0, 1.5, "#0f6b6e")
-        pm.lollipop(a, 1, 1.0, "#c47a3d", hollow=True)
+        a.plot([0, 1], [0, 1], color="#0f6b6e")
         pm.boxes(b, [rng.normal(size=30), rng.normal(1, size=30)], ["#0f6b6e", "#c47a3d"])
         im = d.imshow(rng.uniform(size=(4, 4)), cmap="viridis")
         c.cbar((2.2, 0.3, 0.05, 1.2), im, "value")

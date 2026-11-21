@@ -100,3 +100,36 @@ def test_parse_string_and_element():
     assert compose.native_size(root) == (1.0, 1.0)
     copy = compose.parse(root)
     assert copy is not root and ET.tostring(copy) == ET.tostring(root)
+
+
+def test_letter_format_font_and_weight():
+    t = pp.Theme(letter_format="({})", letter_weight="normal")
+    assert svgtext.letter_text("a", t) == "(a)"
+    plain = svgtext.text_width("a", t.letter_size, weight="bold")
+    framed = svgtext.text_width("(a)", t.letter_size)
+    d = compose.fragment(svgtext.letter_path("a", 0, 0, theme=t))[0].get("d")
+    xs = [float(v) for v in re.findall(r"(-?[0-9.]+) -?[0-9.]+", d)]
+    assert max(xs) - min(xs) == pytest.approx(framed, abs=0.05) and framed > plain
+    serif = pp.Theme(letter_font=pp.SERIF)
+    assert svgtext.letter_path("a", 0, 0, theme=serif) != svgtext.letter_path("a", 0, 0)
+
+
+def test_upper_letters_share_a_baseline():
+    t = pp.Theme(letter_case="upper")
+
+    def bottom(ch):
+        d = compose.fragment(svgtext.letter_path(ch, 0, 0, theme=t))[0].get("d")
+        return max(float(v) for v in re.findall(r"-?[0-9.]+ (-?[0-9.]+)", d))
+    assert bottom("A") == pytest.approx(bottom("B"), abs=0.2)
+    assert bottom("A") == pytest.approx(svgtext.letter_baseline(t), abs=0.2)
+
+
+def test_add_font_and_custom_mathtext():
+    from polyplot.fonts import FONTS_DIR
+    assert pp.add_font(FONTS_DIR / "cmunrm.otf") == pp.SERIF
+    rc = pp.Theme(font="DejaVu Sans", mathtext="custom").rc()
+    assert rc["mathtext.fontset"] == "custom" and rc["mathtext.it"] == "DejaVu Sans:italic"
+    t = pp.Theme(font="DejaVu Sans", mathtext="custom")
+    assert svgtext.text_width(r"$x^2$", 7, theme=t) > 0
+    with pytest.raises(FileNotFoundError):
+        pp.add_font("no-such-font.otf")

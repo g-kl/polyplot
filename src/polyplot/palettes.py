@@ -1,4 +1,4 @@
-"""Neutrals, a registry of named colour roles, the forbidden tab10/tab20 sets, and a CVD check."""
+"""Neutrals, a registry of named color roles, the forbidden tab10/tab20 sets, and a CVD check."""
 import itertools
 import warnings
 
@@ -23,12 +23,12 @@ def _hex(c) -> str:
 
 
 def palette(role: str, colors):
-    """Register ``colors`` (a list or a {key: colour} dict) under ``role`` and return it unchanged."""
+    """Register ``colors`` (a list or a {key: color} dict) under ``role`` and return it unchanged."""
     values = list(colors.values()) if isinstance(colors, dict) else list(colors)
     hexes = [_hex(c) for c in values]
     bad = sorted(set(hexes) & FORBIDDEN)
     if bad:
-        raise ValueError(f"palette {role!r} uses tab10/tab20 colours: {', '.join(bad)}")
+        raise ValueError(f"palette {role!r} uses tab10/tab20 colors: {', '.join(bad)}")
     _registry[role] = tuple(hexes)
     return colors
 
@@ -42,7 +42,7 @@ def clear_registry():
 
 
 def reuse_report(min_overlap: float = 0.5) -> list:
-    """Pairs of roles whose non-neutral colour sets overlap by at least ``min_overlap`` (Jaccard)."""
+    """Pairs of roles whose non-neutral color sets overlap by at least ``min_overlap`` (Jaccard)."""
     out = []
     for (ra, ca), (rb, cb) in itertools.combinations(_registry.items(), 2):
         a, b = set(ca) - NEUTRALS, set(cb) - NEUTRALS
@@ -93,7 +93,7 @@ def _lab(srgb):
 
 
 def delta_e2000(lab1, lab2):
-    """CIEDE2000 colour difference between rows of two Lab arrays."""
+    """CIEDE2000 color difference between rows of two Lab arrays."""
     L1, a1, b1 = lab1.T
     L2, a2, b2 = lab2.T
     C1, C2 = np.hypot(a1, b1), np.hypot(a2, b2)
@@ -124,7 +124,7 @@ def delta_e2000(lab1, lab2):
 
 
 def simulate(colors, kind: str) -> np.ndarray:
-    """sRGB colours as seen under ``kind`` in {"normal", "protan", "deutan", "tritan"}."""
+    """sRGB colors as seen under ``kind`` in {"normal", "protan", "deutan", "tritan"}."""
     rgb = _to_rgb(colors)
     if kind == "normal":
         return rgb

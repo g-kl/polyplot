@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+docs = ["jinja2>=3", "markdown>=3.5", "pygments>=2.15", "pyyaml>=6"]
 
 [project.scripts]
 polyplot = "polyplot.cli:main"

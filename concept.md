@@ -32,30 +32,32 @@ code details:
 polyplot is a python package (src layout) that only covers styling and assembly: panels are matplotlib (or hand-drawn svg) drawn at the exact size the layout assigns, text as paths, nested into one master svg, exported to pdf/png, and checked against the rules above. it says nothing about folder structure or where numbers come from. install with `pip install -e .[dev]`; the conda env is `polyplot` (python 3.13).
 
 ## files
-- `src/polyplot/theme.py`: the `Theme` dataclass (fonts, sizes, line widths, margins, page width, letter and box style, check thresholds), the `compact` and `standard` presets, rc mapping, `set_theme` / `use_style` / `style()`.
-- `src/polyplot/fonts.py` + `src/polyplot/fonts/`: latin modern sans and cmu serif with their licences, registered with matplotlib on first use.
-- `src/polyplot/panel.py`: `@pp.panel` (Canvas with inch boxes, key, cbar, allow_small, depends_on), `@pp.svg_panel` (SvgCanvas), `pp.svg_file`, plain `f(w, h) -> Figure` callables, the save-time checks (font floor, titles, bare math), and the on-disk panel cache keyed on each panel's own source.
-- `src/polyplot/layout.py`: row / col / grid / box / group / gap nodes, inch size resolution (fixed widths kept, `None` shares the rest), letter slots and auto lettering. pure geometry, no rendering.
+- `src/polyplot/theme.py`: the `Theme` dataclass (fonts, sizes, line widths, margins, page width, letter case / format / font / weight, box style, check thresholds), the `compact` and `standard` presets, rc mapping (incl. `mathtext="custom"`), `set_theme` / `use_style` / `style()`.
+- `src/polyplot/fonts.py` + `src/polyplot/fonts/`: latin modern sans and cmu serif with their licences, registered with matplotlib on first use; `add_font` for any other font file.
+- `src/polyplot/panel.py`: `@pp.panel` (Canvas with inch boxes, key, cbar, allow_small, depends_on), `@pp.svg_panel` (SvgCanvas), `pp.svg_file` (native size, or scaled to `h=` / `w=`), plain `f(w, h) -> Figure` callables, the save-time checks (cut-off content, font floor, titles, bare math), and the on-disk panel cache keyed on each panel's own source.
+- `src/polyplot/layout.py`: row / col / grid / box / group / gap nodes, inch size resolution (fixed widths kept, `None` shares the rest, an svg taller than its row takes its scaled width), letter slots and auto lettering in the theme's case. pure geometry, no rendering.
 - `src/polyplot/figure.py`: `Figure` — resolves the layout, renders panels, composes the master, runs checks, exports, writes the overlay.
 - `src/polyplot/compose.py`: master svg, nesting with automatic id prefixes, svg length parsing.
 - `src/polyplot/svgtext.py`: text as glyph paths, panel letters on a shared baseline, fieldset box borders.
 - `src/polyplot/export.py`: cairosvg pdf/png, ghostscript pdf version downgrade, copy_to.
 - `src/polyplot/checks.py`: tab10/tab20 scan (vector + embedded rasters), page width, dead space per cell, palette reuse, report formatting, standalone svg check.
 - `src/polyplot/palettes.py`: neutrals, the palette role registry, tab lists, cvd simulation and ciede2000.
-- `src/polyplot/mpl.py`: despine, bare, key, cbar, window, repel, scale_axis, lollipop, boxes, fmt.
+- `src/polyplot/mpl.py`: despine, bare, key, cbar, window, repel, scale_axis, boxes, fmt.
 - `src/polyplot/watch.py`, `src/polyplot/cli.py`: `polyplot build | watch | check`.
-- `examples/demo_basic`, `examples/demo_full`: synthetic figures (rng data); `examples/*/imgs/` is gitignored. `docs/` holds the readme previews.
-- `tests/`: geometry, svg nesting, panel checks, cache, colour checks, end-to-end builds, cli.
+- `examples/demo`: the one synthetic figure (rng data): a cartoon svg top left, seven panels, two boxes. it is also the tutorial. `examples/*/imgs/` is gitignored.
+- `site/`: the docs source (markdown, templates, css adapted from the linfo notes, `figures.py` drawing the pictures from the demo); `site/build.py` writes `docs/`, which github pages serves from main. `docs/assets/figures/` also holds the readme previews.
+- `tests/`: geometry, svg nesting, panel checks, cache, color checks, end-to-end builds, the demo, cli.
 
 ## where things came from (pool-and-split)
 - `utils/svg_assembly.py` -> compose.py, export.py (ids are now prefixed automatically; inches at the api, points inside).
 - `utils/figure_labels.py` -> svgtext.py (bounds now skip closepoly vertices, which used to shift anchored text by the side bearing).
 - the ten `apply_rc` copies in `analysis/figures/*/style.py` -> theme.py.
 - `tbx5/config.py` `figure` / `save` / `key` / `hcbar` / `window` / `repel` -> panel.py Canvas and mpl.py.
-- `grid_summary/style.py` `scale_axis`, `perturb/plot_gnomad_box.py` boxes, `summary_qc/plot_metrics.py` lollipop -> mpl.py.
-- `utils/palettes.py` neutrals and the one-colour-per-concept idea -> palettes.py.
+- `grid_summary/style.py` `scale_axis`, `perturb/plot_gnomad_box.py` boxes -> mpl.py.
+- `utils/palettes.py` neutrals and the one-color-per-concept idea -> palettes.py.
 
 ## run
     pytest
-    polyplot build examples/demo_full/figure.py --overlay
-    polyplot watch examples/demo_full/figure.py --overlay --serve 8765
+    polyplot build examples/demo/figure.py --overlay
+    polyplot watch examples/demo/figure.py --overlay --serve 8765
+    python site/build.py --figures --serve

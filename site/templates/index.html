@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{# The whole site. `body` is every content file in nav.yaml order, each section's heading
+   already prepended by build.py. Above it: the summary, then a boxed contents list (the
+   sidebar drops below the writing on a narrow screen, so this is the map there). #}
+
+{% block main %}
+<article class="sheet">
+
+  <header class="pagehead front">
+    <h1>{{ site.title }}</h1>
+    <p class="lede">{{ site.tagline }}</p>
+  </header>
+
+  {% if summary %}
+  <div class="summary">
+    {{ summary }}
+  </div>
+  {% endif %}
+
+  <nav class="contents" aria-label="contents">
+    <p class="contents-head">contents</p>
+    {% for item in nav %}
+      <p class="contents-part">{{ item.part }}</p>
+      <ol class="contents-list">
+      {% for p in item.pages %}
+        <li><a href="#{{ p.slug }}">{{ p.title }}</a></li>
+      {% endfor %}
+      </ol>
+    {% endfor %}
+  </nav>
+
+  {{ body }}
+
+</article>
+{% endblock %}

@@ -51,7 +51,7 @@ def main(argv=None):
     w.add_argument("--serve", type=int, nargs="?", const=8765, default=None, metavar="PORT")
     w.add_argument("--interval", type=float, default=0.5)
 
-    c = sub.add_parser("check", help="check any svg: width, tab colours, unconverted text")
+    c = sub.add_parser("check", help="check any svg: width, tab colors, unconverted text")
     c.add_argument("svg", nargs="+")
     c.add_argument("--page-w", type=float, default=6.5)
 

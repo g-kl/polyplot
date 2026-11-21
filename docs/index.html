@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>polyplot</title>
+<meta name="description" content="multipanel publication figures from matplotlib panels">
+
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+
+<a class="skip" href="#content">skip to the writing</a>
+
+<div class="shell">
+
+  <nav class="sidebar" aria-label="contents">
+    <a class="brand" href="#top">
+      <span class="brand-title">polyplot</span>
+      <span class="brand-tagline">multipanel publication figures from matplotlib panels</span>
+    </a>
+
+    <ol class="navtree">
+        <li class="navpart"><span>start here</span>
+          <ol>
+              <li class="navitem" data-slug="why">
+    <a href="#why">why do we need this</a>
+  </li>
+
+              <li class="navitem" data-slug="install">
+    <a href="#install">install</a>
+  </li>
+
+          </ol>
+        </li>
+        <li class="navpart"><span>tutorial</span>
+          <ol>
+              <li class="navitem" data-slug="panel">
+    <a href="#panel">1. draw a panel</a>
+  </li>
+
+              <li class="navitem" data-slug="cartoon">
+    <a href="#cartoon">2. add a cartoon</a>
+  </li>
+
+              <li class="navitem" data-slug="rows">
+    <a href="#rows">3. lay out a row</a>
+  </li>
+
+              <li class="navitem" data-slug="boxes">
+    <a href="#boxes">4. group panels in boxes</a>
+  </li>
+
+              <li class="navitem" data-slug="letters">
+    <a href="#letters">5. letters</a>
+  </li>
+
+              <li class="navitem" data-slug="build">
+    <a href="#build">6. build and iterate</a>
+  </li>
+
+          </ol>
+        </li>
+        <li class="navpart"><span>style</span>
+          <ol>
+              <li class="navitem" data-slug="defaults">
+    <a href="#defaults">the house style</a>
+  </li>
+
+              <li class="navitem" data-slug="changing">
+    <a href="#changing">changing it</a>
+  </li>
+
+              <li class="navitem" data-slug="color">
+    <a href="#color">colors</a>
+  </li>
+
+          </ol>
+        </li>
+        <li class="navpart"><span>reference</span>
+          <ol>
+              <li class="navitem" data-slug="canvas">
+    <a href="#canvas">panels and the canvas</a>
+  </li>
+
+              <li class="navitem" data-slug="layout">
+    <a href="#layout">layout and the figure</a>
+  </li>
+
+              <li class="navitem" data-slug="helpers">
+    <a href="#helpers">matplotlib helpers</a>
+  </li>
+
+              <li class="navitem" data-slug="checks">
+    <a href="#checks">checks</a>
+  </li>
+
+              <li class="navitem" data-slug="cli">
+    <a href="#cli">command line</a>
+  </li>
+
+          </ol>
+        </li>
+    </ol>
+
+    <div class="sidefoot">
+      <a href="https://github.com/g-kl/polyplot">the repository &#8599;</a>
+    </div>
+  </nav>
+
+  <main id="content">
+<article class="sheet">
+
+  <header class="pagehead front">
+    <h1>polyplot</h1>
+    <p class="lede">multipanel publication figures from matplotlib panels</p>
+  </header>
+
+  <div class="summary">
+    <p>polyplot is a tool to build multipanel figures. it should allow you to make paper-ready "fancy" figures without needing to use illustrator at all.</p>
+<p>to make a figure, you first write matplotlib functions for each panel independently without worrying about size or layout. </p>
+<p>then using polyplot, you specify a layout, and polyplot will determine sizing, then draw and assemble. polyplot will take care of things like outline boxes, subtitles, and figure lettering.</p>
+<p>you can easily add in preexisting images for "cartoon" panels, tweak letter placements, etc. polyplot also makes it easy to specify a "house style" and recurring palettes. my stylistic preferences are the default :)</p>
+<p>below, we'll go through a demo which should make the workflow clear.</p>
+  </div>
+
+  <nav class="contents" aria-label="contents">
+    <p class="contents-head">contents</p>
+      <p class="contents-part">start here</p>
+      <ol class="contents-list">
+        <li><a href="#why">why do we need this</a></li>
+        <li><a href="#install">install</a></li>
+      </ol>
+      <p class="contents-part">tutorial</p>
+      <ol class="contents-list">
+        <li><a href="#panel">1. draw a panel</a></li>
+        <li><a href="#cartoon">2. add a cartoon</a></li>
+        <li><a href="#rows">3. lay out a row</a></li>
+        <li><a href="#boxes">4. group panels in boxes</a></li>
+        <li><a href="#letters">5. letters</a></li>
+        <li><a href="#build">6. build and iterate</a></li>
+      </ol>
+      <p class="contents-part">style</p>
+      <ol class="contents-list">
+        <li><a href="#defaults">the house style</a></li>
+        <li><a href="#changing">changing it</a></li>
+        <li><a href="#color">colors</a></li>
+      </ol>
+      <p class="contents-part">reference</p>
+      <ol class="contents-list">
+        <li><a href="#canvas">panels and the canvas</a></li>
+        <li><a href="#layout">layout and the figure</a></li>
+        <li><a href="#helpers">matplotlib helpers</a></li>
+        <li><a href="#checks">checks</a></li>
+        <li><a href="#cli">command line</a></li>
+      </ol>
+  </nav>
+
+  <h2 id="why">why do we need this</h2>
+<figure class="figure wide"><a href="assets/figures/demo.svg"><img src="assets/figures/demo.svg" alt="This is what we&#x27;re going to build. Panel a is a premade svg, b–h are matplotlib"></a><figcaption>This is what we're going to build. Panel a is a premade svg, b–h are matplotlib</figcaption></figure>
+<h3 id="why-why-do-we-need-this">why do we need this?</h3>
+<p>In the past I've made figures in two ways:</p>
+<ul>
+<li>Make the entire thing in matplotlib using gridspec. This was horrifying, especially pre LLM. It's hard to make complicated placements. But more prohibitively, it's pretty much impossible once one of the panels is a premade image, like a cartoon you draw elsewhere. </li>
+<li>Save each plot separately and arrange them in illustrator/inkscape. I think this is more common. This is annoying when you end up replotting things frequently, and it's also annoying to keep the font sizes consistent (e.g., axes labels when plots get resized). I also hate using illustrator/inkscape. </li>
+</ul>
+<p>This package tries to solve this by giving us a nice layout/plot arrangement strategy, and takes care of other figure ornaments like panel letters and boxes.</p>
+<h2 id="install">install</h2>
+<div class="hl"><pre><span></span><code>pip install git+https://github.com/g-kl/polyplot
+</code></pre></div>
+<h2 id="panel">1. draw a panel</h2>
+<p class="lede">canvas -> figure</p>
+<p>polyplot builds figures from panel functions and a specified layout. we'll first start with how to build a panel.</p>
+<h3 id="panel-making-a-little-panel">making a little panel</h3>
+<p>A panel is just a function decorated with <code>@pp.panel</code>. It receives as input a canvas, <code>c</code>, and returns a matplotlib figure.</p>
+<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">48</span><span class="nd">@pp</span><span class="o">.</span><span class="n">panel</span>
+<span class="linenos">49</span><span class="k">def</span><span class="w"> </span><span class="nf">somites</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+<span class="linenos">50</span>    <span class="n">stage</span><span class="p">,</span> <span class="n">count</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">somites</span><span class="p">()</span>
+<span class="linenos">51</span>    <span class="n">ax</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">axes</span><span class="p">()</span>
+<span class="linenos">52</span>    <span class="n">slope</span><span class="p">,</span> <span class="n">icept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="linenos">53</span>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="n">slope</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">+</span> <span class="n">icept</span><span class="p">,</span> <span class="n">slope</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">icept</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">GREY</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos">54</span>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">count</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">SOMITE</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="linenos">55</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mf">7.9</span><span class="p">,</span> <span class="mf">10.1</span><span class="p">)</span>
+<span class="linenos">56</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">([</span><span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="s2">"E8"</span><span class="p">,</span> <span class="s2">"E9"</span><span class="p">,</span> <span class="s2">"E10"</span><span class="p">])</span>
+<span class="linenos">57</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="linenos">58</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"stage"</span><span class="p">)</span>
+<span class="linenos">59</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"somites"</span><span class="p">)</span>
+</pre></div>
+<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L48-L59">examples/demo/panels.py, lines 48-59</a></figcaption></figure>
+<p><code>c.axes()</code> adds axes inside the theme's default margins, which leave room for ordinary tick labels and an axis label. If something doesn't fit, the build <a href="#build">says so</a>. The panel never sets a font, a font size or a line width; those come from the theme.</p>
+<p>While you work on one panel, render it by itself at the size it will have in the figure:</p>
+<div class="hl"><pre><span></span><code><span class="n">somites</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"somites.svg"</span><span class="p">,</span> <span class="n">w</span><span class="o">=</span><span class="mf">1.7</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="figure native"><a href="assets/figures/somites.svg"><img src="assets/figures/somites.svg" alt="`somites` alone at 1.7 × 1.8 in, at the same scale as the figure above. Its text is already the size it will be in the figure." width="255"></a><figcaption>`somites` alone at 1.7 × 1.8 in, at the same scale as the figure above. Its text is already the size it will be in the figure.</figcaption></figure>
+<h3 id="panel-placing-things-in-inches">placing things in inches</h3>
+<p>To skip the default margins, pass <code>c.axes</code> a box: <code>(x, y, w, h)</code> in inches from the panel's bottom-left corner. <code>c.w</code> and <code>c.h</code> are the panel's size, so a box can stretch with it. The two embeddings put the points at the top of the panel and a key or colorbar at the bottom:</p>
+<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">16</span><span class="k">def</span><span class="w"> </span><span class="nf">map_axes</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">bottom</span><span class="p">):</span>
+<span class="linenos">17</span><span class="w">    </span><span class="sd">"""A bare axes over the top of the panel, framed on the embedding's dense region."""</span>
+<span class="linenos">18</span>    <span class="n">box</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.24</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="mf">0.28</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">h</span> <span class="o">-</span> <span class="n">bottom</span> <span class="o">-</span> <span class="mf">0.04</span><span class="p">)</span>
+<span class="linenos">19</span>    <span class="n">ax</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">box</span><span class="p">)</span>
+<span class="linenos">20</span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">embedding</span><span class="p">()</span>
+<span class="linenos">21</span>    <span class="n">xlim</span><span class="p">,</span> <span class="n">ylim</span> <span class="o">=</span> <span class="n">pm</span><span class="o">.</span><span class="n">window</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">box</span><span class="p">)</span>
+<span class="linenos">22</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">xlim</span><span class="p">)</span>
+<span class="linenos">23</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">ylim</span><span class="p">)</span>
+<span class="linenos">24</span>    <span class="n">pm</span><span class="o">.</span><span class="n">bare</span><span class="p">(</span><span class="n">ax</span><span class="p">)</span>
+<span class="linenos">25</span>    <span class="k">return</span> <span class="n">ax</span>
+</pre></div>
+<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L16-L25">examples/demo/panels.py, lines 16-25</a></figcaption></figure>
+<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos">28</span><span class="nd">@pp</span><span class="o">.</span><span class="n">panel</span>
+<span class="linenos">29</span><span class="k">def</span><span class="w"> </span><span class="nf">types_map</span><span class="p">(</span><span class="n">c</span><span class="p">):</span>
+<span class="linenos">30</span>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">embedding</span><span class="p">()</span>
+<span class="linenos">31</span>    <span class="n">ax</span> <span class="o">=</span> <span class="n">map_axes</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.50</span><span class="p">)</span>
+<span class="linenos">32</span>    <span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">to_rgb</span><span class="p">(</span><span class="n">TYPE</span><span class="p">[</span><span class="n">t</span><span class="p">])</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="n">TYPES</span><span class="p">])[</span><span class="n">k</span><span class="p">]</span>
+<span class="linenos">33</span>    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">rgb</span><span class="p">,</span> <span class="n">linewidths</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="linenos">34</span>    <span class="n">c</span><span class="o">.</span><span class="n">key</span><span class="p">((</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">w</span> <span class="o">-</span> <span class="mf">0.04</span><span class="p">,</span> <span class="mf">0.44</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="n">TYPE</span><span class="o">.</span><span class="n">items</span><span class="p">()),</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L28-L34">examples/demo/panels.py, lines 28-34</a></figcaption></figure>
+<p><code>c.key(box, items)</code> and <code>c.cbar(box, mappable, label)</code> draw a legend and a flat colorbar in a box, the same way <code>c.axes</code> places axes.</p>
+<p>The 50,000 points are drawn with <code>rasterized=True</code>, so they become one embedded image at 300 dpi while the axes and text stay vector.</p>
+<aside class="aside">
+<p class="aside-label">plain functions</p>
+<p>Any function <code>f(w, h)</code> that returns a matplotlib figure of that size works as a panel, with no decorator and no polyplot import. The demo's <code>calibration</code> is one. Existing plotting code can join a figure as it is.</p>
+</aside>
+<h2 id="cartoon">2. add a cartoon</h2>
+<p class="lede">put in a preexisting svg</p>
+<p>Schematics and cartoons are often easier to make elsewhere (biorender, illustrator, etc.). Add a preexisting svg with <code>pp.svg_file</code>:</p>
+<div class="hl"><pre><span></span><code><span class="n">embryo</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">svg_file</span><span class="p">(</span><span class="s2">"assets/mouse_embryo.svg"</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The path is relative to the file that calls <code>svg_file</code>, not to wherever you run python from. The result is a panel like any other: it goes in a row, gets a letter, and can sit inside a box.</p>
+<h3 id="cartoon-its-size">its size</h3>
+<p>This svg in its natural form is too big for a 1.8 in row. <code>h=1.8</code> scales it to 1.8 in tall and keeps its shape, so it comes out 1.3 in wide. <code>w=</code> does the same from the width.</p>
+<p>Without <code>h=</code>, polyplot still shrinks it to the row height, but warns:</p>
+<div class="hl"><pre><span></span><code>polyplot  native.svg  6.50 x 1.90 in  3 rendered, 0 cached, 1 svg files  (1.1 s)
+  warn   mouse_embryo  svg scaled by 0.240 to fit its 1.300 x 1.800 in cell; font sizes not guaranteed (svg_file(..., h=) sets the size)
+</code></pre></div>
+
+<p>Scaling a drawing scales its text too, hence the warning. This cartoon has no text, so it's harmless here.</p>
+<aside class="aside">
+<p class="aside-label">making cartoons/diagrams in python</p>
+<p>For a schematic you'd rather draw in python, <code>@pp.svg_panel</code> gives a canvas with <code>s.rect</code>, <code>s.arrow</code>, <code>s.text</code>, <code>s.image</code> and <code>s.panel</code>. See <a href="#canvas">panels and the canvas</a>.</p>
+</aside>
+<h2 id="rows">3. lay out a row</h2>
+<p>We build figures as a series of rows, top to bottom. Here's the first row:</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">polyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">panels</span><span class="w"> </span><span class="kn">import</span> <span class="n">somites</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">types_map</span>
+
+<span class="n">embryo</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">svg_file</span><span class="p">(</span><span class="s2">"assets/mouse_embryo.svg"</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+
+<span class="n">fig</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="s2">"imgs/demo"</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">row</span><span class="p">([</span><span class="n">embryo</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">somites</span><span class="p">],</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
+</code></pre></div>
+
+<figure class="figure wide"><a href="assets/figures/row1.svg"><img src="assets/figures/row1.svg" alt="The first row. The cartoon&#x27;s 1.3 in width comes from its aspect ratio; the other three panels split the remaining 5.1 in evenly."></a><figcaption>The first row. The cartoon's 1.3 in width comes from its aspect ratio; the other three panels split the remaining 5.1 in evenly.</figcaption></figure>
+<p><code>pp.Figure("imgs/demo")</code> names the output, relative to <code>figure.py</code>. <code>build()</code> writes <code>imgs/demo.svg</code>, <code>.pdf</code> and <code>.png</code>, and keeps each rendered panel in <code>imgs/panels/</code>.</p>
+<h3 id="rows-how-sizes-are-decided">how sizes are decided</h3>
+<p>All sizes are in inches.</p>
+<ul>
+<li><strong>Height.</strong> Every panel in a row gets the row's height, <code>h=1.8</code>.</li>
+<li><strong>Width.</strong> Some panels, like the cartoon, have a fixed width. The rest split what's left evenly.</li>
+<li><strong>The page</strong> is 6.5 in wide with 0.05 in of padding on each side, so a row has 6.4 in to fill. Change it per figure or in the theme.</li>
+<li><strong>No gaps.</strong> Panels sit edge to edge. The space between two plots is the margins inside each panel.</li>
+</ul>
+<p>To set widths yourself, give one per panel, with <code>None</code> for "share what's left":</p>
+<div class="hl"><pre><span></span><code><span class="n">fig</span><span class="o">.</span><span class="n">row</span><span class="p">([</span><span class="n">embryo</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">somites</span><span class="p">],</span> <span class="n">w</span><span class="o">=</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A panel can also carry a default size, <code>@pp.panel(size=(1.6, 1.8))</code>, which the layout uses whenever the row doesn't specify explicitly.</p>
+<aside class="aside">
+<p class="aside-label">columns that line up</p>
+<p><code>fig.grid([[a, b, c], [d, e, f]], w=[...], h=[...])</code> lays out rows that share column widths, so the panels in each column line up from row to row. Rows made with <code>fig.row</code> don't line up with each other.</p>
+</aside>
+<h2 id="boxes">4. group panels in boxes</h2>
+<p>It is sometimes helpful to add structure within a figure. I like these little boxes around panels.</p>
+<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos"> 1</span><span class="kn">import</span><span class="w"> </span><span class="nn">polyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pp</span>
+<span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">panels</span><span class="w"> </span><span class="kn">import</span> <span class="n">calibration</span><span class="p">,</span> <span class="n">conditions</span><span class="p">,</span> <span class="n">heldout</span><span class="p">,</span> <span class="n">somites</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">volcano</span>
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="n">embryo</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">svg_file</span><span class="p">(</span><span class="s2">"assets/mouse_embryo.svg"</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="n">fig</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="s2">"imgs/demo"</span><span class="p">)</span>
+<span class="linenos"> 7</span><span class="n">fig</span><span class="o">.</span><span class="n">row</span><span class="p">([</span><span class="n">embryo</span><span class="p">,</span> <span class="n">types_map</span><span class="p">,</span> <span class="n">time_map</span><span class="p">,</span> <span class="n">somites</span><span class="p">],</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+<span class="linenos"> 8</span><span class="n">fig</span><span class="o">.</span><span class="n">row</span><span class="p">([</span><span class="n">pp</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="s2">"knockdown"</span><span class="p">,</span> <span class="p">[</span><span class="n">conditions</span><span class="p">,</span> <span class="n">volcano</span><span class="p">]),</span>
+<span class="linenos"> 9</span>         <span class="n">pp</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="s2">"benchmark"</span><span class="p">,</span> <span class="p">[</span><span class="n">heldout</span><span class="p">,</span> <span class="n">calibration</span><span class="p">])],</span> <span class="n">h</span><span class="o">=</span><span class="mf">1.7</span><span class="p">)</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<span class="linenos">12</span>    <span class="n">fig</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
+</pre></div>
+<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/figure.py">examples/demo/figure.py</a></figcaption></figure>
+<figure class="figure wide"><a href="assets/figures/demo.svg"><img src="assets/figures/demo.svg" alt="The finished figure, with boxes."></a><figcaption>The finished figure, with boxes.</figcaption></figure>
+<p><code>pp.box(title, children)</code> draws a rounded border around its children with the title set into the top edge. The border's room (about 0.07 in at the sides and 0.16 in at the top) comes out of the children's space, so nothing needs adjusting by hand. Its color, line width and title come from the theme, and any of them can be changed for one box, e.g. <code>pp.box("benchmark", [...], color=pp.MUTED)</code>. See <a href="#changing">changing it</a>.</p>
+<h3 id="boxes-other-groupings">other groupings</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pp.box("title", [a, b])</code></td>
+<td>a border around a row of panels; each keeps its own letter</td>
+</tr>
+<tr>
+<td><code>pp.box("title", [a, b], letter=True)</code></td>
+<td>the same, but the box gets one letter instead</td>
+</tr>
+<tr>
+<td><code>pp.box("title", pp.col([a, b]))</code></td>
+<td>a border around a column</td>
+</tr>
+<tr>
+<td><code>pp.group([a, b])</code></td>
+<td>one letter for several panels, no border</td>
+</tr>
+<tr>
+<td><code>pp.col([a, b], h=[...])</code></td>
+<td>panels stacked inside one cell of a row</td>
+</tr>
+<tr>
+<td><code>pp.gap(w)</code></td>
+<td>empty space; <code>None</code> in a row is a flexible gap</td>
+</tr>
+</tbody>
+</table>
+<p>These nest: a row can hold a column, a box can hold a row of columns, and so on.</p>
+<h2 id="letters">5. letters</h2>
+<p class="lede">and how to tweak them</p>
+<p>The layout never mentions letters. They're assigned automatically in reading order: left to right along each row, top to bottom, and into boxes as they come.</p>
+<p>Each letter sits just inside its panel's top-left corner, and the letters in a row share a baseline, so <code>a</code> and <code>b</code> line up. Since letters sit inside the panel, adding them never changes the layout; the panel just has to leave that corner free. The default margins mostly do, and the embeddings leave 0.24 in on the left for theirs.</p>
+<h3 id="letters-skipping-changing-letters-tweaking-position">skipping, changing letters, tweaking position</h3>
+<div class="hl"><pre><span></span><code><span class="n">legend</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">letter</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>              <span class="c1"># no letter for this panel</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">letter</span><span class="o">=</span><span class="s2">"x"</span><span class="p">)</span>               <span class="c1"># use this letter -- override</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">nudge</span><span class="p">(</span><span class="s2">"f"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=-</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">dy</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>    <span class="c1"># reposition one letter, by letter</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">nudge</span><span class="p">(</span><span class="s2">"volcano"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=-</span><span class="mf">0.02</span><span class="p">)</span>       <span class="c1"># or by panel name</span>
+</code></pre></div>
+
+<aside class="aside">
+<p class="aside-label">capitals, brackets, another font</p>
+<p>Letter case, format (<code>(a)</code>, <code>a.</code>), size, weight and font are all theme settings. See <a href="#changing">changing it</a>.</p>
+</aside>
+<h2 id="build">6. build and iterate</h2>
+<p><code>fig.build()</code>, or <code>polyplot build figure.py</code> from the shell, renders every panel, nests them into one svg, runs the checks, and writes the svg, pdf and png. The demo prints:</p>
+<div class="hl"><pre><span></span><code>polyplot  imgs/demo.svg  6.50 x 3.60 in  7 rendered, 0 cached, 1 svg files  (2.4 s)
+  warn   time_map  empty margin (in): bottom 0.16
+  wrote  demo.svg, demo.pdf, demo.png
+</code></pre></div>
+
+<p>The warning is the space left under c's colorbar, which sits level with b's key. It's kept on purpose so the overlay below has something to show.</p>
+<p>When a panel breaks one of the rules, the report says which panel and why. Here, from a panel with a 5 pt axis label and a title:</p>
+<div class="hl"><pre><span></span><code>polyplot  tiny.svg  6.50 x 1.90 in  1 rendered, 0 cached  (0.3 s)
+  error  somites  5 pt text under the 6 pt floor: 'stage'
+  warn   somites  axes title 'somites'
+  wrote  tiny.svg, tiny.pdf, tiny.png
+</code></pre></div>
+
+<p>Errors raise <code>pp.CheckError</code> after the files are written, so you can still look at them; warnings don't stop the build. <code>pp.Figure(..., strict=False)</code>, or <code>--no-strict</code>, reports errors without raising. The full list is under <a href="#checks">checks</a>.</p>
+<p>The error you'll hit most is a label that doesn't fit. Each panel is clipped at its edges, so long category names in the default margins get cut off, and the build says where:</p>
+<div class="hl"><pre><span></span><code>  error  pathways  cut off at the left edge by 0.25 in: 'Wnt signaling', 'Notch signaling', 'FGF signaling' (needs more left margin)
+</code></pre></div>
+
+<p><code>c.axes(margins=(0.75, 0.30, 0.06, 0.12))</code> gives them room.</p>
+<h3 id="build-overlay">overlay</h3>
+<div class="hl"><pre><span></span><code>polyplot build figure.py --overlay
+</code></pre></div>
+
+<p>also writes <code>demo.overlay.png</code>, which draws the layout over the figure:</p>
+<figure class="figure wide"><a href="assets/figures/demo_overlay.png"><img src="assets/figures/demo_overlay.png" alt="Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. An empty margin over 0.12 in (dead space) is shaded magenta, like the strip under c&#x27;s colorbar."></a><figcaption>Magenta frames are cells, dashed cyan boxes are axes, and the crosses are letter anchors. An empty margin over 0.12 in (dead space) is shaded magenta, like the strip under c's colorbar.</figcaption></figure>
+<h3 id="build-iterating">iterating</h3>
+<p>Building the whole figure takes a few seconds. When you're working on one panel, there are faster ways:</p>
+<div class="hl"><pre><span></span><code>polyplot build figure.py --cache              # reuse panels whose code, size and theme are unchanged
+polyplot build figure.py --panel volcano      # redraw one panel, reuse the rest
+polyplot watch figure.py --overlay --serve 8765   # rebuild on every save, preview at http://127.0.0.1:8765/
+</code></pre></div>
+
+<p>The cache keys each panel on its own source code. Editing <code>volcano</code> redraws only <code>volcano</code>. Editing something many panels share, like <code>data.py</code> or the palettes at the top of <code>panels.py</code>, redraws all of them. If a panel reads a file, <code>c.depends_on(path)</code> makes it redraw when the file changes.</p>
+<h2 id="defaults">the house style</h2>
+<p>Below we go through <code>pp.Theme</code>, a frozen dataclass of named settings. These are the values of the default preset, <code>compact</code>.</p>
+<h3 id="defaults-type">type</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>default</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>font</td>
+<td>Latin Modern Sans, bundled with polyplot</td>
+<td>i like it; matches latex</td>
+</tr>
+<tr>
+<td>math</td>
+<td>Computer Modern, via matplotlib's mathtext (<code>$\log_2$</code>)</td>
+<td>latex</td>
+</tr>
+<tr>
+<td>sizes</td>
+<td>axis labels 7 pt, tick labels and keys 6.5 pt, box titles 7.5 pt</td>
+<td>so we can read it lol</td>
+</tr>
+<tr>
+<td>floor</td>
+<td>nothing under 6 pt</td>
+<td></td>
+</tr>
+<tr>
+<td>text in the output</td>
+<td>drawn as vector outlines, not as font references</td>
+<td>the svg and pdf look the same in every viewer and need no fonts installed</td>
+</tr>
+<tr>
+<td>titles</td>
+<td>none</td>
+<td>i think these are usually redundant with fig caption</td>
+</tr>
+<tr>
+<td>letters</td>
+<td>bold 16 pt lowercase, inside the top-left corner, bottom aligned</td>
+<td>see <a href="#letters">letters</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="defaults-lines-and-marks">lines and marks</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>axes and ticks</td>
+<td>0.6 pt lines, 2 pt ticks pointing out, 2 pt between tick and label</td>
+</tr>
+<tr>
+<td>spines</td>
+<td>left and bottom only</td>
+</tr>
+<tr>
+<td>data lines</td>
+<td>1 pt, round caps</td>
+</tr>
+<tr>
+<td>markers</td>
+<td>3 pt; scatter points without edges</td>
+</tr>
+<tr>
+<td>legends</td>
+<td>no frame; <code>c.key</code> lays them out in inches with 2.4 pt swatches</td>
+</tr>
+<tr>
+<td>colorbars</td>
+<td>flat, no outline, short ticks (<code>c.cbar</code>)</td>
+</tr>
+<tr>
+<td>boxes</td>
+<td>0.7 pt line, 4 pt rounded corners, title set into the top edge</td>
+</tr>
+</tbody>
+</table>
+<h3 id="defaults-color">color</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>default</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ink</td>
+<td><code>#222222</code> for text, axes and ticks</td>
+<td>slightly softer than pure black next to colored marks</td>
+</tr>
+<tr>
+<td>default cycle</td>
+<td>ink and greys</td>
+<td></td>
+</tr>
+<tr>
+<td>forbidden</td>
+<td>every tab10 and tab20 color</td>
+<td>have some personality my friend</td>
+</tr>
+<tr>
+<td>palettes</td>
+<td>one per concept, registered by name</td>
+<td>you shouldn't use the same color to mean two things</td>
+</tr>
+</tbody>
+</table>
+<h3 id="defaults-page-and-spacing">page and spacing</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>default</th>
+<th>why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>width</td>
+<td>6.5 in, with 0.05 in padding on each side</td>
+<td>\textwidth</td>
+</tr>
+<tr>
+<td>gaps</td>
+<td>none between panels</td>
+<td>spacing inside the panels instead</td>
+</tr>
+<tr>
+<td>axes margins</td>
+<td>0.40 in left, 0.30 bottom, 0.06 right, 0.12 top</td>
+<td>room for tick labels and an axis label at the default sizes</td>
+</tr>
+<tr>
+<td>white space</td>
+<td>any empty margin over 0.12 gives warning</td>
+<td>no dead space !</td>
+</tr>
+</tbody>
+</table>
+<h3 id="defaults-output">output</h3>
+<p>svg, pdf and png. The png, and anything drawn with <code>rasterized=True</code>, is 300 dpi. Panels are drawn on a transparent background and placed on a white page.</p>
+<h3 id="defaults-presets">presets</h3>
+<p><code>compact</code>, the default. <code>standard</code> is for things where we don't have to be as space efficient (e.g. notes).</p>
+<h2 id="changing">changing it</h2>
+<p class="lede">fonts, letters, boxes, sizes</p>
+<p>If you don't like my presets you can change them in a few different ways:</p>
+<div class="hl"><pre><span></span><code><span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="s2">"standard"</span><span class="p">)</span>                          <span class="c1"># a preset, for everything built after this line</span>
+<span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">fs_label</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">letter_case</span><span class="o">=</span><span class="s2">"upper"</span><span class="p">)</span>     <span class="c1"># change fields of the current theme</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="s2">"imgs/demo"</span><span class="p">,</span> <span class="n">theme</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">get_theme</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">page_w</span><span class="o">=</span><span class="mf">7.0</span><span class="p">))</span>   <span class="c1"># one figure only</span>
+</code></pre></div>
+
+<p>Put <code>set_theme</code> at the top of <code>figure.py</code>, before anything is built. Panels read the theme through <code>c.theme</code> (<code>c.theme.fs_key</code>, <code>c.theme.ink</code>), so a panel that takes its sizes from there follows the change too. Changing the theme also invalidates the panel cache, so everything is redrawn.</p>
+<p>For plotting outside a polyplot figure, such as a notebook, <code>pp.use_style()</code> applies the same look to matplotlib globally, and <code>with pp.style(): ...</code> applies it inside a block.</p>
+<h3 id="changing-fonts">fonts</h3>
+<p><code>font</code> takes any family matplotlib can find. That includes fonts installed on your system, and font files you register yourself:</p>
+<div class="hl"><pre><span></span><code><span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"Helvetica"</span><span class="p">)</span>                    <span class="c1"># installed on this machine</span>
+<span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">add_font</span><span class="p">(</span><span class="s2">"fonts/Inter-Regular.otf"</span><span class="p">,</span> <span class="s2">"fonts/Inter-Bold.otf"</span><span class="p">))</span>
+</code></pre></div>
+
+<p><code>pp.add_font</code> registers the files (paths relative to the calling file) and returns the family name. Pass the bold face too, or bold text such as panel letters falls back to the regular weight.</p>
+<p>Math keeps Computer Modern unless you change <code>mathtext</code>. The options are matplotlib's: <code>"cm"</code> (the default), <code>"stixsans"</code> and <code>"dejavusans"</code>, or <code>"custom"</code> to set math in your own font. <code>"custom"</code> needs the font's italic face, since variables are italic.</p>
+<p>Because text ends up as outlines, the font only needs to be installed where the figure is built. Your coauthors and the journal don't need it.</p>
+<p>DejaVu Sans ships with matplotlib, so this works anywhere:</p>
+<div class="hl"><pre><span></span><code><span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">font</span><span class="o">=</span><span class="s2">"DejaVu Sans"</span><span class="p">,</span> <span class="n">mathtext</span><span class="o">=</span><span class="s2">"dejavusans"</span><span class="p">,</span> <span class="n">letter_case</span><span class="o">=</span><span class="s2">"upper"</span><span class="p">,</span> <span class="n">letter_size</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="figure wide"><a href="assets/figures/restyled.svg"><img src="assets/figures/restyled.svg" alt="The demo with only those four settings changed; the panels and layout are untouched. The letters are 14 pt because at the default 16 pt the capital G and H touch their top tick labels."></a><figcaption>The demo with only those four settings changed; the panels and layout are untouched. The letters are 14 pt because at the default 16 pt the capital G and H touch their top tick labels.</figcaption></figure>
+<h3 id="changing-letters">letters</h3>
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>default</th>
+<th>for example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>letter_case</code></td>
+<td><code>"lower"</code></td>
+<td><code>"upper"</code> gives A, B, C</td>
+</tr>
+<tr>
+<td><code>letter_format</code></td>
+<td><code>"{}"</code></td>
+<td><code>"({})"</code> gives (a); <code>"{}."</code> gives a.</td>
+</tr>
+<tr>
+<td><code>letter_size</code></td>
+<td><code>16</code></td>
+<td><code>12</code>, in pt</td>
+</tr>
+<tr>
+<td><code>letter_weight</code></td>
+<td><code>"bold"</code></td>
+<td><code>"normal"</code></td>
+</tr>
+<tr>
+<td><code>letter_font</code></td>
+<td><code>None</code>, meaning the theme font</td>
+<td><code>"DejaVu Sans"</code>, or a name from <code>pp.add_font</code></td>
+</tr>
+<tr>
+<td><code>letter_color</code></td>
+<td><code>#222222</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>letter_inset</code></td>
+<td><code>(0.03, 0.03)</code></td>
+<td>inches in from the cell's top-left corner</td>
+</tr>
+<tr>
+<td><code>letter_offset</code></td>
+<td><code>(0, 0)</code></td>
+<td>a nudge applied to every letter, inches</td>
+</tr>
+</tbody>
+</table>
+<p><code>fig.nudge</code> matches a letter in either case, so <code>fig.nudge("f", ...)</code> keeps working after a switch to capitals. A letter set explicitly with <code>.at(letter="x")</code> is printed exactly as written.</p>
+<div class="key">
+<p class="key-label">wider letters need room</p>
+<p>A letter shares the panel's top-left corner with the top tick label, which starts about 0.2 in from the left edge. At 16 pt a bold "g" is 0.11 in wide, "G" 0.13 in and "(g)" 0.27 in. Capitals fit at a slightly smaller size. Brackets don't, so give the panels a larger top margin, which drops the first tick label below the letter, or nudge the letters that collide. The <a href="#build">overlay</a> shows where each letter is anchored.</p>
+</div>
+<h3 id="changing-boxes">boxes</h3>
+<p>Every box takes its look from the theme's <code>box_*</code> fields. Set them with <code>set_theme</code> for every box, or pass them to <code>pp.box</code> without the prefix to change one:</p>
+<div class="hl"><pre><span></span><code><span class="n">pp</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">box_color</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">MUTED</span><span class="p">,</span> <span class="n">box_lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>                 <span class="c1"># every box</span>
+<span class="n">pp</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="s2">"benchmark"</span><span class="p">,</span> <span class="p">[</span><span class="n">heldout</span><span class="p">,</span> <span class="n">calibration</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">pp</span><span class="o">.</span><span class="n">MUTED</span><span class="p">)</span>  <span class="c1"># this box only</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box_color</code>, <code>box_title_color</code></td>
+<td><code>#222222</code></td>
+<td>the border and the title</td>
+</tr>
+<tr>
+<td><code>box_lw</code></td>
+<td>0.7</td>
+<td>border width (pt)</td>
+</tr>
+<tr>
+<td><code>box_title_size</code></td>
+<td>7.5</td>
+<td>pt</td>
+</tr>
+<tr>
+<td><code>box_corner_pt</code></td>
+<td>4</td>
+<td>corner radius (pt)</td>
+</tr>
+<tr>
+<td><code>box_title_gap_pt</code></td>
+<td>10</td>
+<td>break in the border around the title, beyond the title's width (pt)</td>
+</tr>
+<tr>
+<td><code>box_pad</code></td>
+<td>(0.045, 0.04, 0.045, 0.10)</td>
+<td>border to contents: left, bottom, right, top (in)</td>
+</tr>
+<tr>
+<td><code>box_inset</code></td>
+<td>0.025</td>
+<td>border in from the box's cell (in)</td>
+</tr>
+<tr>
+<td><code>box_letter_gutter</code></td>
+<td>0.24</td>
+<td>room left of the border for a lettered box's letter (in)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="changing-sizes-and-spacing">sizes and spacing</h3>
+<table>
+<thead>
+<tr>
+<th>field</th>
+<th>default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fs_label</code>, <code>fs_tick</code>, <code>fs_key</code>, <code>fs_text</code></td>
+<td>7, 6.5, 6.5, 7</td>
+<td>axis labels, tick labels, keys, other text (pt)</td>
+</tr>
+<tr>
+<td><code>axes_lw</code>, <code>line_lw</code>, <code>marker_size</code></td>
+<td>0.6, 1.0, 3.0</td>
+<td>pt</td>
+</tr>
+<tr>
+<td><code>margins</code></td>
+<td>(0.40, 0.30, 0.06, 0.12)</td>
+<td>default axes margins: left, bottom, right, top (in)</td>
+</tr>
+<tr>
+<td><code>page_w</code>, <code>page_pad</code></td>
+<td>6.5, 0.05</td>
+<td>in</td>
+</tr>
+<tr>
+<td><code>row_gap</code>, <code>col_gap</code></td>
+<td>0, 0</td>
+<td>space between rows and between panels (in)</td>
+</tr>
+<tr>
+<td><code>font_floor</code></td>
+<td>6.0</td>
+<td>smallest allowed text (pt)</td>
+</tr>
+<tr>
+<td><code>dead_space</code></td>
+<td>0.12</td>
+<td>largest empty margin before a warning (in)</td>
+</tr>
+<tr>
+<td><code>png_dpi</code>, <code>raster_dpi</code></td>
+<td>300, 300</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The rest, including the key geometry, is in <a href="https://github.com/g-kl/polyplot/blob/main/src/polyplot/theme.py"><code>theme.py</code></a>.</p>
+<h2 id="color">colors</h2>
+<p>The demo's palettes are defined once, at the top of <code>panels.py</code>, and every panel takes its colors from that:</p>
+<figure class="codeblock"><div class="hl"><pre><span></span><span class="linenos"> 9</span><span class="n">TYPE</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">palette</span><span class="p">(</span><span class="s2">"cell type"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">TYPES</span><span class="p">,</span> <span class="p">[</span><span class="s2">"#40ADA6"</span><span class="p">,</span> <span class="s2">"#1C6F68"</span><span class="p">,</span> <span class="s2">"#9C74B4"</span><span class="p">,</span> <span class="s2">"#E3A600"</span><span class="p">,</span>
+<span class="linenos">10</span>                                                  <span class="s2">"#D6543A"</span><span class="p">,</span> <span class="s2">"#A39D92"</span><span class="p">])))</span>
+<span class="linenos">11</span><span class="n">CONDITION</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">palette</span><span class="p">(</span><span class="s2">"condition"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">CONDITIONS</span><span class="p">,</span> <span class="p">[</span><span class="s2">"#bdbdbd"</span><span class="p">,</span> <span class="s2">"#3b4796"</span><span class="p">,</span> <span class="s2">"#5d8a4e"</span><span class="p">])))</span>
+<span class="linenos">12</span><span class="n">METHOD</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">palette</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">METHODS</span><span class="p">,</span> <span class="p">[</span><span class="s2">"#0f6b6e"</span><span class="p">,</span> <span class="s2">"#c47a3d"</span><span class="p">,</span> <span class="s2">"#7a3d8c"</span><span class="p">,</span> <span class="s2">"#4a6fa5"</span><span class="p">])))</span>
+<span class="linenos">13</span><span class="n">SOMITE</span> <span class="o">=</span> <span class="s2">"#9c5468"</span>                      <span class="c1"># the first somite in assets/mouse_embryo.svg</span>
+</pre></div>
+<figcaption><a href="https://github.com/g-kl/polyplot/blob/main/examples/demo/panels.py#L9-L13">examples/demo/panels.py, lines 9-13</a></figcaption></figure>
+<p><code>pp.palette(role, colors)</code> registers a palette under a name and returns it unchanged. It raises right away if any color is from tab10 or tab20, and the build warns when two roles share most of their colors, e.g. if "condition" and "method" used the same reds and blues.</p>
+<h3 id="color-color-vision-check">color-vision check</h3>
+<p><code>pp.cvd_report(colors)</code> gives, for normal vision and for simulated protanopia, deuteranopia and tritanopia, the closest pair of colors and how far apart they are in CIEDE2000. Below about 10, two colors are hard to tell apart. For the demo's cell-type palette:</p>
+<div class="hl"><pre><span></span><code><span class="o">&gt;&gt;&gt;</span> <span class="n">pp</span><span class="o">.</span><span class="n">cvd_report</span><span class="p">(</span><span class="n">TYPE</span><span class="p">)</span>
+<span class="p">{</span><span class="s1">'normal'</span><span class="p">:</span> <span class="p">(</span><span class="mf">22.1</span><span class="p">,</span> <span class="s1">'#40ADA6'</span><span class="p">,</span> <span class="s1">'#1C6F68'</span><span class="p">),</span>
+ <span class="s1">'protan'</span><span class="p">:</span> <span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="s1">'#40ADA6'</span><span class="p">,</span> <span class="s1">'#A39D92'</span><span class="p">),</span>
+ <span class="s1">'deutan'</span><span class="p">:</span> <span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="s1">'#40ADA6'</span><span class="p">,</span> <span class="s1">'#9C74B4'</span><span class="p">),</span>
+ <span class="s1">'tritan'</span><span class="p">:</span> <span class="p">(</span><span class="mf">13.3</span><span class="p">,</span> <span class="s1">'#9C74B4'</span><span class="p">,</span> <span class="s1">'#A39D92'</span><span class="p">)}</span>
+</code></pre></div>
+
+<h3 id="color-neutrals">neutrals</h3>
+<p><code>pp.INK</code> (<code>#222222</code>), <code>pp.MUTED</code> (<code>#8a8a8a</code>), <code>pp.GREY</code> (<code>#c9c9c9</code>) and <code>pp.BACKDROP</code> (<code>#e9e9ec</code>) are the greys the theme itself uses. The volcano plot draws its background genes in <code>pp.GREY</code> and the fitted line in panel d uses it too.</p>
+<p>Colormaps such as viridis are fine. The tab check looks for tab10 and tab20 colors in fills and strokes, and in embedded images when they cover more than a few pixels.</p>
+<h2 id="canvas">panels and the canvas</h2>
+<h3 id="canvas-kinds-of-panel">kinds of panel</h3>
+<table>
+<thead>
+<tr>
+<th>kind</th>
+<th>how</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>matplotlib</td>
+<td><code>@pp.panel</code> on <code>f(c)</code>, where <code>c</code> is a canvas of the assigned size</td>
+</tr>
+<tr>
+<td>plain matplotlib</td>
+<td>any <code>f(w, h)</code> that returns a figure of that size, used as is</td>
+</tr>
+<tr>
+<td>svg drawn in code</td>
+<td><code>@pp.svg_panel</code> on <code>f(s)</code>, where <code>s</code> draws shapes and text as svg</td>
+</tr>
+<tr>
+<td>svg file</td>
+<td><code>pp.svg_file(path, h=None, w=None)</code>, native size unless <code>h</code> or <code>w</code> is given</td>
+</tr>
+</tbody>
+</table>
+<p><code>@pp.panel</code> and <code>@pp.svg_panel</code> take <code>size=(w, h)</code> (a default the layout uses when it isn't told otherwise), <code>letter=</code> (<code>False</code>, or a fixed letter), <code>letter_offset=(dx, dy)</code>, <code>name=</code> and <code>dead_space=</code> (a per-panel empty-margin threshold in inches, or <code>False</code> to skip the check). <code>svg_file</code> takes the same options except <code>size</code>.</p>
+<p><code>panel.at(w=, h=, letter=, letter_offset=, name=, dead_space=)</code> overrides any of them for one placement. <code>panel.save(path, w=, h=)</code> renders a panel alone.</p>
+<h3 id="canvas-the-matplotlib-canvas-c">the matplotlib canvas, <code>c</code></h3>
+<p>Boxes are <code>(x, y, w, h)</code> in inches from the panel's bottom-left corner.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c.fig</code>, <code>c.w</code>, <code>c.h</code>, <code>c.theme</code></td>
+<td>the matplotlib figure, its size in inches, the theme</td>
+</tr>
+<tr>
+<td><code>c.axes(box=None, margins=None)</code></td>
+<td>axes at a box, or inside margins (left, bottom, right, top), default the theme's</td>
+</tr>
+<tr>
+<td><code>c.axes_grid(nrows, ncols, box, wgap, hgap)</code></td>
+<td>an array of axes tiling a box, top row first</td>
+</tr>
+<tr>
+<td><code>c.key(box, items, ncol=1, line=0, frame=False, align="center")</code></td>
+<td>a key; an item is <code>(label, color)</code> or <code>(label, color, marker)</code>, and with <code>line=</code> &gt; 0 each swatch is a line sample that long in inches</td>
+</tr>
+<tr>
+<td><code>c.cbar(box, mappable, label, ticks=None)</code></td>
+<td>a flat colorbar, horizontal or vertical from the box's shape</td>
+</tr>
+<tr>
+<td><code>c.text(x, y, s)</code></td>
+<td>text at a point in inches, at the key size</td>
+</tr>
+<tr>
+<td><code>c.allow_small(reason, min_size=0)</code></td>
+<td>let this panel's text go under the 6 pt floor, with a reason that is printed in the report</td>
+</tr>
+<tr>
+<td><code>c.depends_on(path)</code></td>
+<td>redraw this panel when a file changes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="canvas-the-svg-canvas-s">the svg canvas, <code>s</code></h3>
+<p>Coordinates are inches from the bottom-left; text sizes are in points, drawn as outlines in the theme font with mathtext.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s.text(x, y, s, size=, color=, weight=, anchor="start", valign="baseline")</code></td>
+<td>text</td>
+</tr>
+<tr>
+<td><code>s.rect(x, y, w, h, r=0, fill=, stroke=, lw=)</code></td>
+<td>rectangle; <code>r</code> is the corner radius in pt</td>
+</tr>
+<tr>
+<td><code>s.line(xs, ys, color=, lw=, dash=)</code></td>
+<td>polyline</td>
+</tr>
+<tr>
+<td><code>s.arrow(x0, y0, x1, y1, head=4)</code></td>
+<td>straight arrow; <code>head</code> in pt</td>
+</tr>
+<tr>
+<td><code>s.circle(x, y, r, fill=, stroke=)</code></td>
+<td>circle, radius in inches</td>
+</tr>
+<tr>
+<td><code>s.image(array_or_path, box)</code></td>
+<td>an embedded raster stretched over a box</td>
+</tr>
+<tr>
+<td><code>s.panel(box, other_panel)</code></td>
+<td>any panel rendered at a box and nested here</td>
+</tr>
+<tr>
+<td><code>s.raw(markup)</code></td>
+<td>raw svg in points, y down</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layout">layout and the figure</h2>
+<h3 id="layout-nodes">nodes</h3>
+<table>
+<thead>
+<tr>
+<th>node</th>
+<th>does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pp.row(children, h, w=[...])</code></td>
+<td>side by side; <code>w</code> has one entry per child, <code>None</code> to share what is left</td>
+</tr>
+<tr>
+<td><code>pp.col(children, h=[...], w)</code></td>
+<td>stacked; <code>h</code> has one entry per child</td>
+</tr>
+<tr>
+<td><code>pp.grid(rows, w=[...], h=[...])</code></td>
+<td>rows that share column widths, so columns line up</td>
+</tr>
+<tr>
+<td><code>pp.box(title, children, letter=False, **style)</code></td>
+<td>a rounded border with the title in its top edge; a list of children is a row; <code>style</code> overrides the theme's <code>box_*</code> fields for this box (<code>color=</code>, <code>lw=</code>, ...)</td>
+</tr>
+<tr>
+<td><code>pp.group(children)</code></td>
+<td>one letter for several panels</td>
+</tr>
+<tr>
+<td><code>pp.gap(w, h)</code></td>
+<td>empty space; <code>None</code> in a row is a flexible gap</td>
+</tr>
+</tbody>
+</table>
+<p>A plain list anywhere a node is expected is a row, and <code>None</code> is a flexible gap.</p>
+<h3 id="layout-sizes">sizes</h3>
+<ul>
+<li>Inches throughout.</li>
+<li>A width of <code>None</code> shares the space left over after fixed widths.</li>
+<li>Fixed widths come from the row's <code>w=</code>, from <code>.at(w=)</code>, from a panel's own <code>size=</code>, or from an svg file's shape.</li>
+<li>Every panel in a row gets the row's height.</li>
+<li>An svg file taller than its row is scaled to the row height, with a warning that suggests setting <code>h=</code>.</li>
+<li>A row whose fixed widths don't fit is an error naming the row and the overflow.</li>
+</ul>
+<h3 id="layout-the-figure">the figure</h3>
+<div class="hl"><pre><span></span><code><span class="n">fig</span> <span class="o">=</span> <span class="n">pp</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">theme</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="p">(</span><span class="s2">"svg"</span><span class="p">,</span> <span class="s2">"pdf"</span><span class="p">,</span> <span class="s2">"png"</span><span class="p">),</span>
+                <span class="n">panel_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">pdf_version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">copy_to</span><span class="o">=</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>out</code></td>
+<td>output path without an extension, relative to the file that makes the figure</td>
+</tr>
+<tr>
+<td><code>theme</code></td>
+<td>a <code>Theme</code> or preset name; default the current theme</td>
+</tr>
+<tr>
+<td><code>width</code>, <code>pad</code></td>
+<td>override the theme's page width and padding</td>
+</tr>
+<tr>
+<td><code>panel_dir</code></td>
+<td>where rendered panels go, default <code>&lt;out dir&gt;/panels</code></td>
+</tr>
+<tr>
+<td><code>pdf_version</code></td>
+<td>e.g. <code>"1.5"</code>: rewrite the pdf with ghostscript, for pdfTeX</td>
+</tr>
+<tr>
+<td><code>copy_to</code></td>
+<td>folders to copy the outputs into, such as a manuscript's figure directory</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td>raise <code>CheckError</code> when a check fails (after writing)</td>
+</tr>
+</tbody>
+</table>
+<p><code>fig.row(...)</code>, <code>fig.grid(...)</code>, <code>fig.add(node)</code> and <code>fig.gap(h)</code> append to the figure; <code>fig.nudge(key, dx, dy)</code> moves a letter; <code>fig.build()</code> renders, checks and exports, and returns the paths written and the findings.</p>
+<h2 id="helpers">matplotlib helpers</h2>
+<p><code>from polyplot import mpl as pm</code>. Each helper works on any matplotlib axes, inside a polyplot panel or not.</p>
+<table>
+<thead>
+<tr>
+<th>helper</th>
+<th>does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pm.despine(ax, keep=("left", "bottom"))</code></td>
+<td>hide every spine not kept</td>
+</tr>
+<tr>
+<td><code>pm.bare(ax)</code></td>
+<td>no ticks, no spines; for embeddings and images</td>
+</tr>
+<tr>
+<td><code>pm.key(ax, items, ...)</code></td>
+<td>the key behind <code>c.key</code>, laid out in inches, columns sized to their labels, optional rounded frame</td>
+</tr>
+<tr>
+<td><code>pm.cbar(cax, mappable, label, ...)</code></td>
+<td>the colorbar behind <code>c.cbar</code></td>
+</tr>
+<tr>
+<td><code>pm.window(x, y, box)</code></td>
+<td>x and y limits around the dense part of a point cloud, widened to the box's aspect ratio</td>
+</tr>
+<tr>
+<td><code>pm.repel(ax, xs, ys, labels)</code></td>
+<td>label placement that sweeps collisions apart, with leader lines when a label has to move</td>
+</tr>
+<tr>
+<td><code>pm.scale_axis(ax, "x", values, log=False)</code></td>
+<td>a 0-to-max linear axis, or a 1-2-5 log axis, with tick labels chosen to fit</td>
+</tr>
+<tr>
+<td><code>pm.boxes(ax, data, colors)</code></td>
+<td>box plots without fliers, tinted boxes, jittered points on top</td>
+</tr>
+<tr>
+<td><code>pm.fmt(v)</code>, <code>pm.fmt_log(v)</code></td>
+<td>tick label formatting; <code>fmt_log</code> writes powers of ten from 1000 up as mathtext, <code>$10^{3}$</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="checks">checks</h2>
+<p>Every build runs these. An error raises <code>pp.CheckError</code> after the files are written, unless the figure has <code>strict=False</code>.</p>
+<table>
+<thead>
+<tr>
+<th>check</th>
+<th>level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>figure wider than the page</td>
+<td>error</td>
+</tr>
+<tr>
+<td>text under the font floor (6 pt) without <code>c.allow_small</code></td>
+<td>error</td>
+</tr>
+<tr>
+<td>text or marks past the edge of a matplotlib panel, where the cell cuts them off</td>
+<td>error</td>
+</tr>
+<tr>
+<td>a tab10 or tab20 color in a fill or stroke, or covering many pixels of an embedded image</td>
+<td>error</td>
+</tr>
+<tr>
+<td>an axes title</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>two palette roles sharing most of their colors</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>an empty margin over 0.12 in in any cell, measured after letters are drawn</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>a label that looks like math outside <code>$...$</code>, such as <code>log2</code>, <code>^</code> or a greek letter name</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>an svg file scaled to fit its cell</td>
+<td>warning</td>
+</tr>
+<tr>
+<td><code>&lt;text&gt;</code> elements in an svg file</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>a nudge that matches no letter or panel</td>
+<td>warning</td>
+</tr>
+</tbody>
+</table>
+<p><code>dead_space=</code> on a panel changes its white-space threshold, or turns the check off with <code>False</code>; a key or a legend column usually wants that.</p>
+<p>The theme replaces matplotlib's default color cycle, which is tab10, with ink and greys, so a series with no color set never trips the tab check. It just comes out grey.</p>
+<h2 id="cli">command line</h2>
+<div class="hl"><pre><span></span><code>polyplot build figure.py                  # run the script, re-rendering every panel
+polyplot build figure.py --cache          # reuse panels whose code, size, theme and files are unchanged
+polyplot build figure.py --panel volcano  # re-render this panel, reuse the rest (repeatable)
+polyplot build figure.py --force          # re-render everything, ignoring the cache
+polyplot build figure.py --overlay        # also write &lt;name&gt;.overlay.png
+polyplot build figure.py --no-strict      # report check errors without failing
+
+polyplot watch figure.py                  # rebuild whenever a source or data file changes
+polyplot watch figure.py --overlay --serve 8765   # and serve a page that reloads itself
+
+polyplot check some.svg                   # page width, tab colors and &lt;text&gt; in any svg
+polyplot check some.svg --page-w 7.0
+</code></pre></div>
+
+<p><code>build</code> runs the script as <code>__main__</code>, and builds any <code>Figure</code> the script defines but never builds itself. The flags apply to every figure the script builds. <code>watch</code> follows the script, the local modules it imports, and any file a panel declared with <code>c.depends_on</code>. VS Code's preview of the png also refreshes on its own as <code>watch</code> rewrites it.</p>
+
+</article>
+  </main>
+
+</div>
+</body>
+</html>

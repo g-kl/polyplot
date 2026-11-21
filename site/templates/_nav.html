@@ -1,0 +1,14 @@
+{# One outline entry, plus its children one level in. Every href is an anchor into the one
+   page; site.js marks the current entry from the scroll position. #}
+{% macro navlink(p) %}
+  <li class="navitem" data-slug="{{ p.slug }}">
+    <a href="#{{ p.slug }}">{{ p.title }}</a>
+    {% if p.children %}
+      <ol>
+      {% for c in p.children %}
+        {{ navlink(c) }}
+      {% endfor %}
+      </ol>
+    {% endif %}
+  </li>
+{% endmacro %}

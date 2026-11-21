@@ -16,14 +16,14 @@ def _png(a):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def test_tab_colours_in_vector_and_raster():
+def test_tab_colors_in_vector_and_raster():
     a = np.zeros((40, 40, 3), np.uint8)
     a[:10, :10] = (0xff, 0x7f, 0x0e)
     a[20, 20] = (0x1f, 0x77, 0xb4)
     a[30:, 30:] = (0x7f, 0x7f, 0x7f)
     svg = (f'<svg><path fill="#2CA02C"/><path stroke="#0f6b6e"/>'
            f'<image href="data:image/png;base64,{_png(a)}"/></svg>')
-    assert checks.tab_colours(svg) == ["#2ca02c", "#ff7f0e"]
+    assert checks.tab_colors(svg) == ["#2ca02c", "#ff7f0e"]
 
 
 def test_palette_rejects_tab_and_reports_reuse():

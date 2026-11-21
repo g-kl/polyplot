@@ -1,5 +1,6 @@
-"""Matplotlib helpers in the house style: spines, keys, colourbars, crops, label placement, scales."""
+"""Matplotlib helpers in the house style: spines, keys, colorbars, crops, label placement, scales."""
 import numpy as np
+from matplotlib.colors import to_rgba
 from matplotlib.font_manager import FontProperties
 from matplotlib.ticker import (FixedLocator, FuncFormatter, LogLocator, NullFormatter,
                                NullLocator)
@@ -50,9 +51,9 @@ def key(ax, items, *, ncol=1, fs=None, ms=None, gap=None, colgap=None, frame=Fal
         line=0.0, color=None, align="center", theme=None):
     """A swatch key drawn in a bare axes, laid out in inches and filled column by column.
 
-    An item is (label, colour) or (label, colour, marker). With ``line`` > 0 every swatch
+    An item is (label, color) or (label, color, marker). With ``line`` > 0 every swatch
     is a line sample of that length in inches and the third element is a linestyle.
-    Columns are as wide as their labels and the block is centred in the axes (``align``
+    Columns are as wide as their labels and the block is centered in the axes (``align``
     "left" puts it at the left edge, past the frame padding); ``frame`` draws a rounded frame ``pad`` inches out from the block over the axes' full height.
     """
     t = resolve(theme)
@@ -103,7 +104,7 @@ def key(ax, items, *, ncol=1, fs=None, ms=None, gap=None, colgap=None, frame=Fal
 
 def cbar(cax, mappable, label=None, *, orientation=None, ticks=None, ticklabels=None,
          theme=None):
-    """A flat colourbar in ``cax``: no outline, short ticks, label above (horizontal) or beside."""
+    """A flat colorbar in ``cax``: no outline, short ticks, label above (horizontal) or beside."""
     t = resolve(theme)
     fig = cax.figure
     if orientation is None:
@@ -298,12 +299,12 @@ def scale_axis(ax, which, values, *, log=False, pad=0.08, overhang_pt=0.0, theme
     getattr(ax, f"set_{which}scale")("log" if log else "linear")
     getattr(ax, f"set_{which}lim")(*lim)
     label = fmt_log if log else fmt
-    labelled = next(s for s in sets if len(s) == 1 or which == "y"
+    labeled = next(s for s in sets if len(s) == 1 or which == "y"
                     or _labels_fit(ax, s, ha_first, overhang_pt, t.fs_tick, label))
     if log:
         axis.set_major_locator(FixedLocator(ticks))
         axis.set_major_formatter(FuncFormatter(
-            lambda x, _: fmt_log(x) if any(np.isclose(x, lv) for lv in labelled) else ""))
+            lambda x, _: fmt_log(x) if any(np.isclose(x, lv) for lv in labeled) else ""))
         axis.set_minor_locator(LogLocator(base=10, subs=minor, numticks=50) if minor
                                else NullLocator())
         axis.set_minor_formatter(NullFormatter())
@@ -312,16 +313,9 @@ def scale_axis(ax, which, values, *, log=False, pad=0.08, overhang_pt=0.0, theme
         if which == "x":
             axis.get_majorticklabels()[0].set_ha("left")
     else:
-        axis.set_major_locator(FixedLocator(labelled))
+        axis.set_major_locator(FixedLocator(labeled))
         axis.set_major_formatter(FuncFormatter(lambda x, _: fmt(x)))
     return lim
-
-
-def lollipop(ax, y, value, color, *, x0=0.0, lw=1.5, ms=5.0, hollow=False):
-    """A horizontal stem from ``x0`` to ``value`` at ``y`` with a white-edged dot (hollow: white fill)."""
-    ax.hlines(y, x0, value, color=color, lw=lw, alpha=0.85, zorder=2)
-    ax.plot(value, y, "o", ms=ms, mfc="white" if hollow else color,
-            mec=color if hollow else "white", mew=0.8 if hollow else 0.6, zorder=4)
 
 
 def boxes(ax, data, colors, *, positions=None, widths=0.62, alpha=0.6, points=True,
@@ -336,8 +330,7 @@ def boxes(ax, data, colors, *, positions=None, widths=0.62, alpha=0.6, points=Tr
                     capprops=dict(color=t.ink, linewidth=0.7),
                     boxprops=dict(linewidth=0.7))
     for patch, c in zip(bp["boxes"], colors):
-        patch.set_facecolor(c)
-        patch.set_alpha(alpha)
+        patch.set_facecolor(to_rgba(c, alpha))       # tint the fill only; the outline stays ink
         patch.set_edgecolor(t.ink)
     if points:
         rng = np.random.default_rng(seed)

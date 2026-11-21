@@ -64,7 +64,7 @@ def test_unknown_nudge_and_overlay(tmp_path):
 def test_dead_space_warning(tmp_path):
     @pp.panel
     def tiny(c):
-        c.axes((0.1, 0.1, 0.3, 0.3)).plot([0, 1])
+        c.axes((0.4, 0.3, 0.3, 0.3)).plot([0, 1])
 
     fig = pp.Figure(tmp_path / "d", formats=("svg",))
     fig.row([tiny, line], h=2.0)
@@ -93,3 +93,21 @@ def test_cli_build_runs_script(tmp_path):
     assert (tmp_path / "out" / "fig.svg").exists()
     assert cli.main(["build", str(script), "--cache"]) == 0
     assert cli.main(["check", str(tmp_path / "out" / "fig.svg")]) == 0
+
+
+def test_box_style_is_drawn(tmp_path):
+    fig = pp.Figure(tmp_path / "b", formats=("svg",))
+    fig.row([pp.box("grey", [line], color="#8a8a8a", lw=0.4, title_color="#8a8a8a"),
+             pp.box("ink", [line])], h=1.6)
+    fig.build(quiet=True)
+    svg = (tmp_path / "b.svg").read_text()
+    assert 'stroke="#8a8a8a" stroke-width="0.4"' in svg
+    assert 'stroke="#222222" stroke-width="0.7"' in svg
+    assert 'fill="#8a8a8a"' in svg
+
+
+def test_small_box_title_is_an_error(tmp_path):
+    fig = pp.Figure(tmp_path / "s", formats=("svg",), strict=False)
+    fig.row([pp.box("tiny", [line], title_size=5), pp.box("fine", [line])], h=1.6)
+    msgs = [(f.level, f.message) for f in fig.build(quiet=True).findings if f.where == "boxes"]
+    assert msgs == [("error", "box title 'tiny' at 5 pt")]

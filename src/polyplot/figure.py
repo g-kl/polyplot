@@ -18,6 +18,11 @@ OVERLAY_INK = "#e0218a"
 OVERLAY_AXES = "#1aa3c8"
 
 
+def _keys(slot):
+    """What ``Figure.nudge`` can call a slot: its letter in either case, or a panel name."""
+    return dict.fromkeys((slot.letter, slot.letter.lower(), slot.letter.upper(), *slot.names))
+
+
 class CheckError(RuntimeError):
     def __init__(self, findings):
         self.findings = findings
@@ -80,7 +85,8 @@ class Figure:
         return self
 
     def nudge(self, key, dx=0.0, dy=0.0):
-        """Shift the letter of panel ``key`` (a letter or a panel name) by inches, +x right, +y up."""
+        """Shift the letter of panel ``key`` (a letter in either case, or a panel name) by inches,
+        +x right, +y up."""
         ox, oy = self.nudges.get(key, (0.0, 0.0))
         self.nudges[key] = (ox + dx, oy + dy)
         return self
@@ -98,7 +104,7 @@ class Figure:
         t = self.theme
         dx = t.letter_inset[0] + t.letter_offset[0] + slot.offset[0]
         dy = t.letter_offset[1] + slot.offset[1]
-        for key in dict.fromkeys((slot.letter, *slot.names)):
+        for key in _keys(slot):
             nx, ny = self.nudges.get(key, (0.0, 0.0))
             dx, dy = dx + nx, dy + ny
         return slot.x + dx, slot.y + t.letter_inset[1] - dy
@@ -126,7 +132,7 @@ class Figure:
         svg_path, pdir = self._paths(out)
         plan = self.layout()
         findings = [Finding(lvl, w, m) for lvl, w, m in plan.notes]
-        known = {s.letter for s in plan.slots} | {n for s in plan.slots for n in s.names}
+        known = {k for s in plan.slots for k in _keys(s)}
         for key in self.nudges:
             if key not in known:
                 findings.append(Finding("warn", "figure", f"nudge {key!r} matches no letter or panel"))
@@ -142,7 +148,13 @@ class Figure:
             if use_cache and cell.panel.cacheable and cell.name not in o["only"]:
                 r = store.lookup(cell.panel, cell.pw, cell.ph, t, path)
             if r is None:
-                r = cell.panel.draw(cell.pw, cell.ph, t, path)
+                try:
+                    r = cell.panel.draw(cell.pw, cell.ph, t, path)
+                except Exception as e:
+                    if hasattr(e, "add_note"):
+                        e.add_note(f"polyplot: while drawing panel {cell.name!r} at "
+                                   f"{cell.pw:.2f} x {cell.ph:.2f} in")
+                    raise
                 if cell.panel.cacheable:
                     store.store(cell.panel, cell.pw, cell.ph, t, r)
             else:
@@ -159,17 +171,19 @@ class Figure:
             m.nest(r.path, cell.x, cell.y, cell.pw, cell.ph, parent=g)
         g = m.layer("boxes")
         for b in plan.boxes:
-            tw = svgtext.text_width(b.title, t.box_title_size, theme=t) if b.title else 0.0
+            bt = b.theme or t
+            tw = svgtext.text_width(b.title, bt.box_title_size, theme=bt) if b.title else 0.0
             d = svgtext.box_border_d(b.x0 * PT, b.y0 * PT, b.x1 * PT, b.y1 * PT, tw,
-                                     r=t.box_corner_pt, gap=t.box_title_gap_pt)
-            m.add(f'<path d="{d}" fill="none" stroke="{t.box_color}" stroke-width="{t.box_lw}" '
+                                     r=bt.box_corner_pt, gap=bt.box_title_gap_pt)
+            m.add(f'<path d="{d}" fill="none" stroke="{bt.box_color}" stroke-width="{bt.box_lw}" '
                   f'stroke-linejoin="round" stroke-linecap="round"/>', parent=g)
             if b.title:
                 m.add(svgtext.text_path(b.title, (b.x0 + b.x1) / 2 * PT, b.y0 * PT,
-                                        t.box_title_size, anchor="middle", valign="center",
-                                        theme=t), parent=g)
-        if plan.boxes and t.box_title_size < t.font_floor:
-            findings.append(Finding("error", "boxes", f"box titles at {t.box_title_size:g} pt"))
+                                        bt.box_title_size, color=bt.box_title_color,
+                                        anchor="middle", valign="center", theme=bt), parent=g)
+                if bt.box_title_size < t.font_floor:
+                    findings.append(Finding("error", "boxes", f"box title {b.title!r} at "
+                                                              f"{bt.box_title_size:g} pt"))
         g = m.layer("letters")
         for s in plan.slots:
             x, y = self.letter_xy(s)
@@ -181,7 +195,7 @@ class Figure:
         for cell, r in zip(plan.cells, rendered):
             if r.path not in seen:
                 seen.add(r.path)
-                findings += checks.colour_findings(r.path, cell.name)
+                findings += checks.color_findings(r.path, cell.name)
         findings += checks.palette_findings()
         img = checks.raster(svg_path, dpi=100)
         dead, margins = checks.dead_space_findings(img, plan.cells, 100, t.dead_space)
