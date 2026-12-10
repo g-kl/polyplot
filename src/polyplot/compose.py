@@ -65,6 +65,48 @@ def parse(src):
     return ET.fromstring(src)
 
 
+def inline_styles(root) -> None:
+    """Move every ``<style>`` rule under ``root`` into the style attributes of the elements it
+    matches, then drop the rules.
+
+    A stylesheet applies to the whole document it ends up in, so a nested svg's rules would
+    restyle every other panel on the page (matplotlib's ``*{stroke-linecap: butt}`` squares off
+    the round caps of every hand-drawn line). Rules go ahead of an element's own style, so the
+    cascade inside the nested svg is unchanged. At-rules such as ``@font-face`` are kept.
+    """
+    sheets = list(root.iter(q("style")))
+    if not sheets:
+        return
+    import cssselect2
+    import tinycss2
+    matcher = cssselect2.Matcher()
+    for st in sheets:
+        kept = []
+        for rule in tinycss2.parse_stylesheet(st.text or "", skip_whitespace=True,
+                                              skip_comments=True):
+            if rule.type == "at-rule":
+                kept.append(rule.serialize())
+            elif rule.type == "qualified-rule":
+                css = tinycss2.serialize(rule.content).strip().rstrip(";").strip()
+                try:
+                    selectors = cssselect2.compile_selector_list(rule.prelude)
+                except cssselect2.SelectorError:
+                    continue
+                for sel in selectors:
+                    matcher.add_selector(sel, css)
+        st.text = "\n".join(kept)
+    for wrapped in cssselect2.ElementWrapper.from_xml_root(root).iter_subtree():
+        el = wrapped.etree_element
+        rules = [css for _, _, pseudo, css in matcher.match(wrapped) if pseudo is None and css]
+        if rules and el.tag != q("style"):
+            own = el.get("style")
+            el.set("style", "; ".join(rules + ([own] if own else [])))
+    for parent in list(root.iter()):
+        for child in list(parent):
+            if child.tag == q("style") and not (child.text or "").strip():
+                parent.remove(child)
+
+
 def fragment(xml: str):
     """Elements parsed from a snippet of svg markup written without a namespace."""
     if not xml:
@@ -95,6 +137,7 @@ class Master:
         root = parse(src)
         for meta in root.findall(q("metadata")):
             root.remove(meta)
+        inline_styles(root)
         nw, nh = native_size(root)
         if root.get("viewBox") is None:
             root.set("viewBox", f"0 0 {nw * 96.0:.4f} {nh * 96.0:.4f}")

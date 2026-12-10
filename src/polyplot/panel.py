@@ -440,6 +440,7 @@ class SvgCanvas:
         root = compose.parse(r.path)
         for meta in root.findall(compose.q("metadata")):
             root.remove(meta)
+        compose.inline_styles(root)
         nw, nh = compose.native_size(root)
         if root.get("viewBox") is None:
             root.set("viewBox", f"0 0 {nw * 96:.4f} {nh * 96:.4f}")

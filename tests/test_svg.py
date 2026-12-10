@@ -133,3 +133,34 @@ def test_add_font_and_custom_mathtext():
     assert svgtext.text_width(r"$x^2$", 7, theme=t) > 0
     with pytest.raises(FileNotFoundError):
         pp.add_font("no-such-font.otf")
+
+
+def _styled_svg(path, fill):
+    path.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="72pt" height="36pt" viewBox="0 0 72 36">'
+        f'<defs><style>*{{stroke-linecap: butt}} .c{{fill: {fill}}}</style></defs>'
+        '<rect class="c" width="5" height="5" style="stroke: #000"/></svg>')
+    return path
+
+
+def test_nested_styles_stay_in_their_panel(tmp_path):
+    m = compose.Master(3.0, 1.0)
+    m.nest(_styled_svg(tmp_path / "a.svg", "#ff0000"), 0, 0)
+    m.nest(_styled_svg(tmp_path / "b.svg", "#0000ff"), 1.0, 0)
+    m.add('<line x1="0" y1="0" x2="9" y2="0" stroke="#000" stroke-linecap="round"/>')
+    assert not list(m.root.iter(f"{NS}style"))
+    a, b = (svg.find(f"{NS}rect") for svg in m.root.findall(f"{NS}svg"))
+    assert "fill: #ff0000" in a.get("style") and "fill: #0000ff" in b.get("style")
+    assert a.get("style").endswith("stroke: #000")
+
+
+def test_font_face_rules_are_kept(tmp_path):
+    p = tmp_path / "f.svg"
+    p.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="72pt" height="36pt">'
+                 '<style>@font-face { font-family: X; src: url(x.woff) } text { fill: red }</style>'
+                 '<text>t</text></svg>')
+    m = compose.Master(2.0, 1.0)
+    m.nest(p, 0, 0)
+    (st,) = m.root.iter(f"{NS}style")
+    assert "@font-face" in st.text and "fill" not in st.text
+    assert "fill: red" in m.root.find(f".//{NS}text").get("style")

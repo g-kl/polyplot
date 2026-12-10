@@ -111,3 +111,18 @@ def test_small_box_title_is_an_error(tmp_path):
     fig.row([pp.box("tiny", [line], title_size=5), pp.box("fine", [line])], h=1.6)
     msgs = [(f.level, f.message) for f in fig.build(quiet=True).findings if f.where == "boxes"]
     assert msgs == [("error", "box title 'tiny' at 5 pt")]
+
+
+@pp.svg_panel
+def rounded(s):
+    s.line([0.1, s.w - 0.1], [s.h / 2, s.h / 2], lw=2)
+    s.panel((0, 0, s.w, s.h / 2), line)
+
+
+def test_matplotlib_styles_do_not_leak(tmp_path):
+    fig = pp.Figure(tmp_path / "fig", formats=("svg",))
+    fig.row([line, rounded], h=1.5)
+    res = fig.build(quiet=True)
+    text = res.svg.read_text()
+    assert "<style" not in text and "stroke-linecap: butt}" not in text
+    assert 'stroke-linecap="round"' in text
